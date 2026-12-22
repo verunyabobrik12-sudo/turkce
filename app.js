@@ -573,10 +573,10 @@ function vHome() {
   const fl = folders(), loose = ds.filter(d => !d.folder);
   const tiles = [...fl.map((f, i) => classTile(f, ds.filter(d => d.folder === f), i)), loose.length ? classTile('', loose, fl.length) : ''].join('');
   const rec = ds.filter(d => d.used && d.used > (d.created || 0) + 1000).sort((a, b) => b.used - a.used).slice(0, 3);
-  return `<section class="band hband"><div class="wrap home">${kSeg()}${kHome()}${planBar()}${installTip()}
+  return `<section class="band hband"><div class="wrap home">${kSeg()}${kHome()}${planBar()}${DEMO ? '' : installTip()}
   ${rec.length ? `<div class="lib-h"><h2>Недавние колоды</h2></div><div class="dlist">${rec.map(drow).join('')}</div>` : ''}${pathCard()}
   <div class="lib-h"><h2>Мои классы</h2><button class="btn" data-act="addMenu">+ Добавить</button></div>
-  <div class="ctiles">${tiles}</div></div></section>`;
+  <div class="ctiles">${tiles}</div>${DEMO ? installTip() : ''}</div></section>`;
 }
 const RING = ['#96592A', '#2DBE7E', '#FF8A3D', '#E0487F', '#1EA5C8', '#C9A100'];
 const TINT = [['#FFE9D6', '#C2560F'], ['#DDF2E6', '#1F7A45'], ['#E3E8FF', '#2A44C9'], ['#FCEFC7', '#8A6400'], ['#F3E1F5', '#8A3C93'], ['#DCEFF5', '#1E6F86']];
@@ -597,7 +597,7 @@ function planBar() {
     <div class="lvl" data-act="xpHelp"><div class="lt"><span>${lv.name}, уровень ${lv.L}</span><span>${lv.cur} / ${lv.need} XP</span></div><div class="xbar"><span style="width:${lv.cur / lv.need * 100}%"></span></div></div>
     <div class="mascot"><button type="button" class="bobbtn" data-act="bober" data-base="${!next && sk ? 'sleep' : ''}" aria-label="Бобр">${beaver(!next && sk ? 'sleep' : '')}</button><div class="bub" aria-live="polite">${msg}${overNote}</div></div>
     <div class="pchips">${chip(P.rev.length, 'повторить', 'today')}${chip(P.fresh.length, 'новые', 'learnNew')}${chip(P.leech.length, 'сложные', 'leech')}</div>
-    ${next ? `<button class="btn go big-go" data-act="${next}">${next === 'today' ? 'Учить' : next === 'learnNew' ? 'Учить новые слова' : 'Сложные слова'}<small>около ${mins} мин</small></button>` : ''}</div>`;
+    ${next ? `<button class="btn ${DEMO ? 'demo2' : 'go'} big-go" data-act="${next}">${next === 'today' ? 'Учить' : next === 'learnNew' ? 'Учить новые слова' : 'Сложные слова'}<small>около ${mins} мин</small></button>` : ''}</div>`;
 }
 /* ---------- класс ---------- */
 function vFolder() {
@@ -1970,7 +1970,7 @@ const kPath = (...p) => `<nav class="kpath" aria-label="Где вы"><button cla
 function kHome() {
   if (!kShow()) return '';
   const id = kCur();
-  return `<button class="gbig khome" data-act="kurs"><span class="sm">Курс ${KURS.of}</span><b>${id ? `${kNum(id)}. ${esc(KURS.themes[id].t)}` : 'Готовые темы пройдены'}</b>${id ? `<span class="sm">Дальше: ${esc(kWhere(id, kNext(id)))}</span>` : ''}<span class="khgo">${id && kNext(id).join() === '0,0' && id === Object.keys(KURS.themes)[0] ? 'Начать курс' : 'Открыть курс'} →</span></button>`;
+  return `<button class="gbig khome" data-act="kurs"><span class="sm">Курс ${KURS.of}</span><b>${id ? `${kNum(id)}. ${esc(KURS.themes[id].t)}` : 'Готовые темы пройдены'}</b>${id ? `<span class="sm">Дальше: ${esc(kWhere(id, kNext(id)))}</span>` : ''}${DEMO ? `<span class="khd">${Object.keys(KURS.themes).length} тем уровня A1: слова карточками, правила, упражнения, диалоги, озвучка</span>` : ''}<span class="khgo">${id && kNext(id).join() === '0,0' && id === Object.keys(KURS.themes)[0] ? 'Начать курс' : 'Открыть курс'} →</span></button>`;
 }
 // что уже пройдено: виды заданий для тренировки и показанные слова
 function kPast() {

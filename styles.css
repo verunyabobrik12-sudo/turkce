@@ -925,3 +925,13 @@ details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
 .knote ol:has(>li>.btn:first-child)>li::before{content:counter(kn) '.';min-width:1.6em;text-align:right;color:var(--mut)}
 .knote .row:has([data-act=kNoteNoEar]){margin:0 0 14px}
 [data-act=kNoteNoEar],[data-act=kNoEar]{font-size:14px;padding:6px 14px;min-height:0;box-shadow:none;background:transparent;border:1.5px solid var(--line);color:var(--mut)}
+
+/* демо: курс — главный блок, одна жёлтая кнопка на экране */
+.khome{padding:24px 26px;border-radius:22px;gap:4px}
+.khome b{font-size:22px;line-height:1.25}
+.khd{display:block;font-size:15px;opacity:.9;margin-top:6px;max-width:560px}
+.khome .khgo{background:#FFC93C;color:#654730;font-weight:900;font-size:17px;box-shadow:0 5px 0 #D9A21A;padding:14px 26px;border-radius:16px}
+.btn.demo2{background:#fff;border:2px solid #E3CFAE;color:#654730;font-weight:800;box-shadow:none}
+.planbar+.inst,.ctiles+.inst{margin-top:18px}
+@media (max-width:560px){.khome{padding:20px 18px}.khome b{font-size:20px}.khome .khgo{display:block;text-align:center;width:100%;margin-top:14px}}
+.inst .btn.go{background:#fff;border:2px solid #E3CFAE;box-shadow:none;color:#654730}
