@@ -2019,7 +2019,7 @@ function kCards(T, list) {
   return { ids: out, n };
 }
 function kSeedDemo() {
-  if (!DEMO || (setts().dseed || 0) >= 2) return;
+  if (!DEMO || (setts().dseed || 0) >= 3) return;
   const ids = Object.keys(KURS.themes), base = now(), have = new Set(), home = {};
   // v2: словарь курса почищен — лишние карточки из колод курса убираем, перенесённые слова кладём в колоду своей темы
   ids.forEach(tid => KURS.themes[tid].les.flatMap(L => L.s).flatMap(x => x.list || []).forEach(([w, tr]) => { const k = kWKey(w, tr); if (!home[k]) home[k] = 'kurs-' + KL() + '-' + tid; }));
@@ -2036,7 +2036,7 @@ function kSeedDemo() {
       put('card', newCard(id, { term: w + (alt && alt.length ? ` (${alt.join(', ')})` : ''), tr, ex: ex || '', note: note || '', created: t0 + j }));
     });
   });
-  saveSet({ dseed: 2 });
+  saveSet({ dseed: 3 });
   if (!busyView()) render();
 }
 function kLearn(id, l, s, all) {
