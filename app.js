@@ -2019,8 +2019,14 @@ function kCards(T, list) {
   return { ids: out, n };
 }
 function kSeedDemo() {
-  if (!DEMO || setts().dseed) return;
-  const ids = Object.keys(KURS.themes), base = now(), have = new Set();
+  if (!DEMO || (setts().dseed || 0) >= 2) return;
+  const ids = Object.keys(KURS.themes), base = now(), have = new Set(), home = {};
+  // v2: словарь курса почищен — лишние карточки из колод курса убираем, перенесённые слова кладём в колоду своей темы
+  ids.forEach(tid => KURS.themes[tid].les.flatMap(L => L.s).flatMap(x => x.list || []).forEach(([w, tr]) => { const k = kWKey(w, tr); if (!home[k]) home[k] = 'kurs-' + KL() + '-' + tid; }));
+  decks().filter(d => d.id.startsWith('kurs-' + KL() + '-')).forEach(d => cardsOf(d.id).forEach(c => {
+    const k = kWKey(c.term.replace(/ \(.*$/, ''), c.tr);
+    if (!home[k]) del('card', c.id); else if (home[k] !== d.id && S.deck[home[k]]) put('card', { ...c, deck: home[k] });
+  }));
   decks().forEach(d => cardsOf(d.id).forEach(c => have.add(kWKey(c.term.replace(/ \(.*$/, ''), c.tr))));
   ids.forEach((tid, ti) => {
     const T = KURS.themes[tid], id = 'kurs-' + KL() + '-' + tid, t0 = base + ti * 10000;
@@ -2030,7 +2036,7 @@ function kSeedDemo() {
       put('card', newCard(id, { term: w + (alt && alt.length ? ` (${alt.join(', ')})` : ''), tr, ex: ex || '', note: note || '', created: t0 + j }));
     });
   });
-  saveSet({ dseed: 1 });
+  saveSet({ dseed: 2 });
   if (!busyView()) render();
 }
 function kLearn(id, l, s, all) {

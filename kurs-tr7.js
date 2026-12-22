@@ -48,3 +48,27 @@ K.themes.t01.les.forEach((L, l) => { if (isTest(L)) return; L.s.forEach(s => {
   else if (s.k === 'drill' && s.gens) { s.n = Math.max(5, Math.ceil(s.n / 2)); if (s.split) s.split = Math.min(s.split, s.n - 1); }
 }); });
 })();
+
+/* 4. Словарь демо (22.12, замечание Hanna «зачем это в карточках, почему „мы“ в теме 6»).
+   а) Из карточек убраны термины («гласная буква», «слог», «прилагательное», «местоимение»), целое предложение
+      «Türkçede 29 harf vardır», формы множественного числа отдельными словами и редкие слова-примеры на буквы
+      (жираф, жетон, вагон…). Для чтения и диктанта они остаются в упражнениях «Какая это буква?» и «Запишите на слух».
+   б) Все шесть личных местоимений вводятся вместе в теме 1 (biz и onlar раньше впервые появлялись в теме 6). */
+(() => {
+  const K = window.KURS; if (!K) return;
+  const DROP = new Set(['Türkçede 29 harf vardır', 'ünlü harf', 'ünsüz harf', 'yumuşak ge', 'hece', 'kalın ünlü', 'ince ünlü',
+    'sembol', 'rol', 'alkol', 'petrol', 'ideal', 'saatler', 'çocuklar', 'balina', 'kaplumbağa', 'tavşan', 'tüy',
+    'jilet', 'jeton', 'vagon', 'zürafa', 'uçurtma', 'ütü', 'vazo', 'lale', 'inek', 'ördek', 'fare', 'sıfat', 'zamir', 'biz', 'onlar']);
+  Object.values(K.themes).forEach(T => T.les.forEach(L => {
+    L.s.forEach(s => { if (s.list) s.list = s.list.filter(x => !DROP.has(x[0])); if (s.t === 'Новые слова: на все буквы') s.t = 'Новые слова'; });
+    L.s = L.s.filter(s => s.k !== 'words' || s.list.length);
+  }));
+  const L2 = K.themes.t01.les[1], w = L2.s.find(s => s.t === 'Новые слова: кто'), i = w.list.findIndex(x => x[0] === 'o');
+  w.list.splice(i + 1, 0, ['biz', 'Мы'], ['onlar', 'Они']);
+  const r = L2.s.find(s => s.k === 'rule');
+  r.html = r.html.replace('<p>«Меня зовут»', `<h3>Личные местоимения</h3>
+        ${'<div class="tw"><table><tr><th colspan="2">Один</th><th colspan="2">Много</th></tr>' + [['ben', 'я', 'biz', 'мы'], ['sen', 'ты', 'siz', 'вы; вежливое «Вы»'], ['o', 'он, она, оно', 'onlar', 'они']].map(a => `<tr><td><b lang="tr">${a[0]}</b></td><td>${a[1]}</td><td><b lang="tr">${a[2]}</b></td><td>${a[3]}</td></tr>`).join('') + '</table></div>'}
+        <p>Рода в турецком нет: <b lang="tr">o</b> значит и «он», и «она», и «оно». Местоимения часто опускают, потому что лицо видно по окончанию; это будет в теме 6.</p>
+        <h3>Как сказать «меня зовут»</h3>
+        <p>«Меня зовут»`);
+})();
