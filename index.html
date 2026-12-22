@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ЛингвоБобрик</title>
+<meta name="theme-color" content="#EFE0C6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ЛингвоБобрик">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/nunito-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><button class="brand" data-act="home"><span class="bl">ЛингвоБобрик</span><span class="bs">ЛингвоБобрик</span></button>
+  <span class="hr"><button class="sync local" id="sync" data-act="settings"><i></i><span>На этом устройстве</span></button><button class="me" id="me" data-act="settings" aria-label="Профиль"></button></span></header>
+<nav class="nav tabs"><button data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button><button data-act="kurs" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>Курс</button><button data-act="gram" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>Грамматика</button><button data-act="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Прогресс</button><button data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Профиль</button></nav>
+<main id="app"><section class="band"><div class="wrap"><p class="mut">Открываю карточки…</p></div></section></main>
+<div id="modal"></div>
+<div id="toast"></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileJSON" accept="application/json,.json" hidden>
+<input type="file" id="fileCSV" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+<script src="config.js"></script>
+<script src="kurs.js"></script>
+<script src="kurs-hi2.js"></script>
+<script src="kurs-tr2.js"></script>
+<script src="kurs-tr3.js"></script>
+<script src="kurs-tr4.js"></script>
+<script src="kurs-tr5.js"></script>
+<script src="kurs-tr6.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
