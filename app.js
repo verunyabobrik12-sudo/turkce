@@ -4,13 +4,12 @@ const CFG = window.LEKSIKON_CONFIG || {};
 const SYNC_ON = !!(CFG.url && CFG.key);
 // Из одного кода собираются два приложения (build_castor.py): ЛингвоБобрик и LingvoCastor, только испанский.
 // Аккаунт и база общие. Колоды и карточки делятся по языку колоды; счётчики дня, настройки и прогресс грамматики у каждого свои.
-const CASTOR = CFG.app === 'castor', FIBER = CFG.app === 'fiber';   // FIBER: LingvoFiber, только латынь (build_fiber.py)
-const DEMO = CFG.app === 'demo';   // демо курса турецкого без входа: только курс и карточки, данные в браузере (build_demo.py)
-const OWNL = CASTOR ? 'es' : FIBER ? 'la' : DEMO ? 'tr' : '';                   // язык отдельного приложения
-const KS = CASTOR ? {} : FIBER ? { la: window.KURSLA } : DEMO ? { tr: window.KURS } : { tr: window.KURS, hi: window.KURSHI };      // связные курсы: kurs.js — турецкий, kurs-hi.js — хинди
+const CASTOR = false, FIBER = false, DEMO = true;   // сборка build_demo.py   // FIBER: LingvoFiber, только латынь (build_fiber.py)
+const OWNL = 'tr';                   // язык отдельного приложения
+const KS = { tr: window.KURS };      // связные курсы: kurs.js — турецкий, kurs-hi.js — хинди
 let KURS = KS.tr || KS.la || null;                                            // курс, который открыт сейчас
 const APP = CASTOR ? 'LingvoCastor' : FIBER ? 'LingvoFiber' : 'ЛингвоБобрик';
-const PRE = CASTOR ? 'lc.' : FIBER ? 'lf.' : DEMO ? 'ld.' : '';                                 // localStorage общий для всего домена github.io
+const PRE = 'ld.';                                 // localStorage общий для всего домена github.io
 const OWN_KINDS = ['day', 'set', 'gram'];                       // у LingvoCastor в базе они лежат как «es.day» и т. п.
 const SPFX = OWNL ? OWNL + '.' : '';                              // префикс day/set/gram в базе: es. или la.
 const mineAll = d => !!d && (OWNL ? d.lang === OWNL : d.lang !== 'es' && d.lang !== 'la');
@@ -49,7 +48,7 @@ const kvGet = k => idb ? req(store('kv', 'readonly').get(k)) : Promise.resolve(n
 const kvSet = (k, v) => idb ? req(store('kv', 'readwrite').put(v, k)) : Promise.resolve();
 const itemPut = (k, v) => idb ? req(store('items', 'readwrite').put(v, k)).catch(storeErr) : Promise.resolve();
 function itemsAll() { return new Promise((res, rej) => { const out = []; const c = store('items', 'readonly').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.push([cur.key, cur.value]); cur.continue(); } else res(out); }; c.onerror = () => rej(c.error); }); }
-function openIDB() { return new Promise((res, rej) => { const r = indexedDB.open(CASTOR ? 'lingvocastor' : FIBER ? 'lingvofiber' : DEMO ? 'lingvodemo' : 'leksikon', 1); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('items'); d.createObjectStore('kv'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function openIDB() { return new Promise((res, rej) => { const r = indexedDB.open('lingvodemo', 1); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('items'); d.createObjectStore('kv'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 let storeWarned = false;
 function storeErr(e) { console.warn(e); if (!storeWarned) { storeWarned = true; toast('Память устройства переполнена или недоступна'); } }
 
@@ -1213,7 +1212,7 @@ function vSettings() {
       <label class="f">Скорость озвучки<select id="s-rate">${[[0.7, 'медленно'], [0.9, 'спокойно'], [1, 'обычно']].map(([v, l]) => `<option value="${v}" ${s.rate == v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
   </div>
   <div style="display:grid;gap:28px">
-    <h2 class="sh">Данные</h2><div class="panel"${DEMO ? ' hidden' : ''}><h3>Перенести из Claude</h3><p class="sm mut">В версии приложения в Claude откройте набор и нажмите «В приложение»: он скопируется. Вставьте его сюда. Подходит и резервная копия из этого приложения.</p>
+    <h2 class="sh">Данные</h2><div class="panel" hidden><h3>Перенести из Claude</h3><p class="sm mut">В версии приложения в Claude откройте набор и нажмите «В приложение»: он скопируется. Вставьте его сюда. Подходит и резервная копия из этого приложения.</p>
       <textarea id="imp" placeholder="Вставьте скопированный набор из Claude"></textarea><div class="row"><button class="btn pri" data-act="doImpJSON">Добавить</button><button class="btn" data-act="pickBackup">Из файла…</button></div></div>
     <div class="panel"><h3>Резервная копия</h3><p class="sm mut">Файл со всеми классами, колодами, карточками и прогрессом. Сохраните его в «Файлы» или iCloud Drive.</p><div class="row"><button class="btn" data-act="backup">Сохранить копию</button></div></div>
     <p class="sm mut">Приложение работает без интернета.</p>${standalone() ? '' : '<button class="btn" data-act="install">Установить как приложение</button>'}
@@ -1469,7 +1468,7 @@ const A = {
   addMenu: () => modal(`<h3>Добавить</h3><div class="menu">
     <button data-act="newDeck"><b>Новая колода</b><span class="sm mut">пустой, слова вписываете сами</span></button>
     <button data-act="import"><b>Импорт CSV или списка</b><span class="sm mut">из Excel, Numbers, Google Таблиц, Quizlet</span></button>
-    <button data-act="settings"><b>${DEMO ? 'Резервная копия' : 'Колода из Claude или резервная копия'}</b><span class="sm mut">в Настройках, раздел «Данные»</span></button>
+    <button data-act="settings"><b>Резервная копия</b><span class="sm mut">в Настройках, раздел «Данные»</span></button>
     ${S.deck.hi01 || !hasTR() || SP() !== 'hi' ? '' : `<button data-act="loadHI"><b>Хинди: вернуть забытое</b><span class="sm mut">30 карточек деванагари: слова, формы и фразы</span></button>`}
     ${S.deck.bh01 || !hasTR() || SP() !== 'hi' ? '' : `<button data-act="loadHI2"><b>Мои слова хинди из Brainscape</b><span class="sm mut">45 колод, 1380 карточек: опечатки исправлены, у существительных указан род</span></button>`}
     ${DEMO || S.deck.ist01a || !hasTR() || SP() === 'hi' ? '' : `<button data-act="loadIST"><b>Готовый набор: учебник İstanbul A1</b><span class="sm mut">50 колод по урокам 1A–6C, 2011 карточек: слова из текстов, диалогов и тетради</span></button>`}
@@ -1600,14 +1599,14 @@ async function auth(up) {
 /* ---------- грамматика: уроки курса турецкого (de-fa.ru, по учебнику Hitit) ----------
    Тексты уроков лежат зашифрованными (data/g/*.bin): курс чужой, в открытом репозитории его не публикуем.
    Ключ вводится один раз кодом доступа и хранится в настройках аккаунта (set.main.gk), поэтому на других устройствах открывается сам. */
-const GDIRS = CASTOR ? ['ges'] : ['g'], GCACHE = CASTOR ? 'lc-gram' : DEMO ? 'ld-gram' : 'lb-gram';   // кэши общие для всего github.io: у каждого приложения свой   // у каждого курса своя папка и свой код: турецкий — g, испанский — ges
+const GDIRS = CASTOR ? ['ges'] : ['g'], GCACHE = 'ld-gram';   // у каждого курса своя папка и свой код: турецкий — g, испанский — ges
 const gDir = () => 'data/' + GDIRS[0] + '/';
 const GL = () => (GR.idx && GR.idx.lang) || (CASTOR ? 'es' : 'tr');   // язык курса: проверка ответов, озвучка, подписи
 const GR = { idx: null, key: null, pages: {}, busy: null, err: '', pre: false };
 const b64e = u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const gOn = () => !!setts().gk && GDIRS.includes(setts().gd || 'g');
-const gShow = () => DEMO || CASTOR || gOn() || hasTR();   // в демо грамматика — справочник правил без упражнений, код в config.js (build_demo.py)
+const gShow = () => true;
 async function gKeyOf(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
 async function gOpen(buf, key) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
@@ -1684,7 +1683,7 @@ const gWait = (back) => `<section class="band"><div class="wrap gwrap">${back ||
 
 /* общий экран раздела */
 function vGram() {
-  if (DEMO && !gOn()) { if (!GR.err) gNeed(() => gUnlock(CFG.gcode || '')); return gWait('<h2>Грамматика</h2>'); }
+  if (!gOn()) { if (!GR.err) gNeed(() => gUnlock(CFG.gcode || '')); return gWait('<h2>Грамматика</h2>'); }
   if (!gOn()) return `<section class="band"><div class="wrap gwrap"><h2>Грамматика</h2><div class="panel glock"><p>Уроки грамматики по учебникам: правила с примерами и упражнения с проверкой.</p><p class="sm mut">Курс личный, поэтому открывается по коду доступа. Код нужно ввести один раз: потом курс откроется на всех ваших устройствах.</p>
     <form id="gkf" class="row"><input type="text" id="gk" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" style="flex:1 1 200px"><button class="btn pri">Открыть</button></form><p class="sm" id="gk-msg" role="status"></p></div></div></section>`;
   if (!GR.idx) { if (!GR.err) gNeed(gIndex); return gWait('<h2>Грамматика</h2>'); }
@@ -1948,15 +1947,11 @@ setK(localStorage.getItem(PRE + 'kl'));
 const kRec = id => S.gram['tk:' + id] || { id: 'tk:' + id, st: {} };
 const kSk = () => S.gram[KURS.skid] || { id: KURS.skid, h: {}, bad: {} };
 // у шага слов с дописанными словами (v) своя отметка: новые слова надо выучить, даже если шаг был пройден
-// разминка (ix 'w', kurs-tr7.js) в уже начатом занятии не нужна: kNext её пропускает
-// ключ прогресса шага: «занятие.шаг». У шагов турецкого курса постоянный номер ix (kurs-tr6.js): вставленные позже шаги
-// (разминка, дополнительные слова) не сдвигают отметки уже пройденных. opt — дополнительный шаг, план темы его не требует
-const kKey = (id, l, s) => { const x = ((KURS.themes[id] || {}).les || [])[l]; const st = x && x.s[s]; return l + '.' + (st && st.ix != null ? st.ix : s) + (st && st.v ? 'v' + st.v : ''); };
-const kOpt = (id, l, s) => { const x = KURS.themes[id].les[l]; return !!(x && x.s[s] && x.s[s].opt); };
+const kKey = (id, l, s) => { const x = ((KURS.themes[id] || {}).les || [])[l]; const st = x && x.s[s]; return l + '.' + s + (st && st.v ? 'v' + st.v : ''); };
 const kDone = (id, l, s) => { const v = kRec(id).st[kKey(id, l, s)]; return v == null ? null : v; };
 const kTestAt = id => { const L = KURS.themes[id].les; return [L.length - 1, L[L.length - 1].s.length - 1]; };
 const kPassed = id => (kDone(id, ...kTestAt(id)) || 0) >= 80;
-function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id]; for (let l = 0; l < T.les.length; l++) for (let s = 0; s < T.les[l].s.length; s++) if (!kOpt(id, l, s) && kDone(id, l, s) == null && !(T.les[l].s[s].ix === 'w' && T.les[l].s.some((_, i) => kDone(id, l, i) != null))) return [l, s]; return null; }
+function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id]; for (let l = 0; l < T.les.length; l++) for (let s = 0; s < T.les[l].s.length; s++) if (kDone(id, l, s) == null) return [l, s]; return null; }
 const kCur = () => Object.keys(KURS.themes).find(id => kNext(id)) || null;
 const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
 const kNum = id => 'Тема ' + (KURS.ROUTE.findIndex(x => x.id === id) + 1);
@@ -1980,7 +1975,7 @@ function kHome() {
 // что уже пройдено: виды заданий для тренировки и показанные слова
 function kPast() {
   const gens = new Set(), w = new Set(); let before = [];   // before — слова всех шагов до текущего: занятие могли открыть не по порядку
-  Object.keys(KURS.themes).forEach(id => { const p = kPassed(id); KURS.themes[id].les.forEach((L, l) => L.s.forEach((x, s) => { if (!x.opt || kDone(id, l, s) != null) before.push(...(x.list || []).map(y => y[0])); if (!p && kDone(id, l, s) == null) return; (x.gens || []).forEach(g => gens.add(g)); before.forEach(y => w.add(y)); })); });
+  Object.keys(KURS.themes).forEach(id => { const p = kPassed(id); KURS.themes[id].les.forEach((L, l) => L.s.forEach((x, s) => { before.push(...(x.list || []).map(y => y[0])); if (!p && kDone(id, l, s) == null) return; (x.gens || []).forEach(g => gens.add(g)); before.forEach(y => w.add(y)); })); });
   return { gens: [...gens], w };
 }
 function kSkills() {
@@ -1995,7 +1990,7 @@ function vKurs() {
   ${kSeg()}
   ${id ? `<div class="gact"><button class="gbig" ${kGo(id, nx)}><span class="sm">${nx.join() === '0,0' ? 'Начать' : 'Продолжить'}</span><b>${kNum(id)}. ${esc(KURS.themes[id].t)}</b><span class="sm">${capF(kWhere(id, nx))}</span></button></div>` : ''}${any ? '<div class="gact"><button class="gbig err" data-act="kTrain"><span class="sm">Около 7 минут, только пройденное</span><b>Тренировка по слабым местам</b></button></div>' : ''}
   <div><h3>${KURS.rt}</h3>${KURS.about ? `<p>${esc(KURS.about)}</p>` : ''}</div><div class="llist">${KURS.ROUTE.map((T, i) => { const sec = KURS.SEC && KURS.SEC[i] ? `<div class="ksec"><h4>${esc(KURS.SEC[i][0])}</h4><p class="sm mut">${esc(KURS.SEC[i][1])}</p></div>` : ''; const ex = T.d ? `<span class="kd" lang="${KL()}">${esc(T.d)}</span>` : ''; if (!T.les) return `${sec}<div class="lrow ksoon"><span class="ln">${i + 1}</span><span class="lt"><b>${esc(T.t || T)}</b>${ex}</span><span class="ls sm mut">скоро</span></div>`;
-    const n = T.les.reduce((a, l) => a + l.s.filter(x => !x.opt).length, 0), d = T.les.reduce((a, l, li) => a + l.s.filter((x, si) => !x.opt && kDone(T.id, li, si) != null).length, 0);
+    const n = T.les.reduce((a, l) => a + l.s.length, 0), d = T.les.reduce((a, l, li) => a + l.s.filter((_, si) => kDone(T.id, li, si) != null).length, 0);
     return `${sec}<button class="lrow${d === n || kPassed(T.id) ? ' done' : ''}" data-act="theme" data-id="${T.id}"><span class="ln">${i + 1}</span><span class="lt"><b>${esc(T.t)}</b>${ex}</span><span class="ls sm mut">${kPassed(T.id) ? 'пройдена' : d ? `${d} из ${n}` : (m => `${m} ${pl(m, 'занятие', 'занятия', 'занятий')} и проверка`)(T.les.length - 1)}</span></button>`; }).join('')}</div>
   ${kSkills()}</div></section>`;
 }
@@ -2005,7 +2000,7 @@ function vTheme() {
   return `<section class="band"><div class="wrap gwrap">${kPath([kNum(T.id)])}<h2>${esc(T.t)}</h2>${T.d ? `<p class="kd" lang="${KL()}">${esc(T.d)}</p>` : ''}<p>${esc(T.can)}</p>
   ${nx ? `<button class="btn go big-go" ${kGo(T.id, nx)}>${nx.join() === '0,0' ? 'Начать' : 'Продолжить'}<small>${T.les[nx[0]].s.length > 1 ? `Занятие ${nx[0] + 1}, ` : ''}${esc(kLow(T.les[nx[0]].s[nx[1]].t))}</small></button>` : `<p class="fb ok">Тема пройдена</p>${kNextTheme()}`}
   ${nx && nx.join() !== kTestAt(T.id).join() ? `<button class="link" ${kGo(T.id, kTestAt(T.id))}>Я это знаю, сразу к проверке</button>` : ''}
-  ${T.les.map((L, l) => `<div class="kles"><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b>${s.opt ? '<span class="sm mut">дополнительно</span>' : ''}</span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></div>`).join('')}
+  ${T.les.map((L, l) => `<div class="kles"><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b></span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></div>`).join('')}
   <div class="row"><button class="btn" data-act="kWords">Слова темы в карточки</button>${gOn() && T.gram ? `<button class="btn" data-act="lesson" data-id="${T.gram}">Подробная грамматика</button>` : ''}</div></div></section>`;
 }
 const kPrep = q => q.t === 'match' ? { ...q, R: shuffle(q.prs.map((_, i) => i)) } : q.t === 'order' ? { ...q, pool: gTiles(q) } : q.t === 'pick' ? { ...q, opts: q.o.slice() } : q;
@@ -2054,20 +2049,11 @@ function kSeedLa() {
   saveSet({ kseed: [...done, ...add] });
   if (!busyView()) render();
 }
-function kSeen(id, l, s) {
-  const out = [], ids = Object.keys(KURS.themes);
-  for (const tid of ids.slice(0, ids.indexOf(id) + 1)) KURS.themes[tid].les.forEach((L, li) => L.s.forEach((x, si) => {
-    if (tid === id && (li > l || li === l && si >= s)) return;
-    if (x.opt && !(tid === id && li === l) && kDone(tid, li, si) == null) return;
-    out.push(...(x.list || []));
-  }));
-  return out;
-}
 function kStart(id, l, s) {
   setKT(id);
   const S0 = KURS.themes[id].les[l].s[s], k = S0.k, T = KURS.themes[id], all = T.words, o = kOpts(); let qs = null;
   // слова, которые курс уже показал: прошлые темы и прошлые шаги этой. Остальные в задания не берём, если их нет среди выученных карточек
-  const prev = kSeen(id, l, s);
+  const ids = Object.keys(KURS.themes), prev = [...ids.slice(0, ids.indexOf(id)).flatMap(x => KURS.themes[x].les).flatMap(L => L.s), ...T.les.slice(0, l).flatMap(L => L.s), ...T.les[l].s.slice(0, s)].flatMap(x => x.list || []);
   o.skip = kSkip(new Set(prev.map(x => x[0])), o.known);
   if (k === 'words' && kDone(id, l, s) == null && kLearn(id, l, s, true)) return;   // все слова шага, и уже знакомые по колодам: знакомое уходит с первой оценки 4–5
   if (S0.split) qs = [...KURS.make([S0.gens[0]], S0.split, o), ...KURS.make([S0.gens[1]], S0.n - S0.split, o)];
@@ -2120,9 +2106,8 @@ const kNextTheme = () => { const ids = Object.keys(KURS.themes), at = ids.indexO
 function kAfterCards(K) { const nx = kNext(K.id); return `${nx ? `<button class="btn go big-go" ${kGo(K.id, nx)}>Дальше: ${esc(kLow(KURS.themes[K.id].les[nx[0]].s[nx[1]].t))}</button>` : ''}<button class="btn ghost big-go" data-act="theme" data-id="${K.id}">К плану темы</button>`; }
 function kNextBtn() {
   const E = view; if (E.train) return '<button class="btn pri" id="gnext" data-act="kurs">Готово</button>';
-  const nx = kNext(E.id), here = nx && nx[0] === E.l, L = KURS.themes[E.id].les[E.l], ox = L.s.findIndex((x, i) => i > E.s && x.opt && kDone(E.id, E.l, i) == null);
-  const opt = ox >= 0 && !(here && nx[1] < ox) ? `<button class="btn" ${kGo(E.id, [E.l, ox])}>Дополнительно: ${esc(kLow(L.s[ox].t))}${L.s[ox].list ? ` (${L.s[ox].list.length})` : ''}</button>` : '';
-  return `<div class="row">${nx ? `<button class="btn pri" id="gnext" ${kGo(E.id, nx)}>${here ? 'Дальше: ' : 'Следующее занятие: '}${esc(kLow(KURS.themes[E.id].les[nx[0]].s[nx[1]].t))}</button>` : kNextTheme()}${opt}<button class="btn" data-act="theme" data-id="${E.id}">К плану темы</button></div>`;
+  const nx = kNext(E.id), here = nx && nx[0] === E.l;
+  return `<div class="row">${nx ? `<button class="btn pri" id="gnext" ${kGo(E.id, nx)}>${here ? 'Дальше: ' : 'Следующее занятие: '}${esc(kLow(KURS.themes[E.id].les[nx[0]].s[nx[1]].t))}</button>` : kNextTheme()}<button class="btn" data-act="theme" data-id="${E.id}">К плану темы</button></div>`;
 }
 // теория: сначала объяснение, под ним страницы учебника, если они загружены в аккаунт
 function kBook(st) {
