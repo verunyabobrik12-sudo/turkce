@@ -1723,7 +1723,7 @@ function vLesson() {
   <div class="row sp">${prev ? `<button class="link" data-act="lesson" data-id="${esc(prev.id)}">← ${prev.n ? esc(gNum(prev)) : esc(gT(prev.t))}</button>` : '<span></span>'}${nxt ? `<button class="link" data-act="lesson" data-id="${esc(nxt.id)}">${nxt.n ? esc(gNum(nxt)) : esc(gT(nxt.t))} →</button>` : ''}</div></div></div></section>`;
 }
 function gHTML(h, P) {
-  return h.replace(/<img data-src="([^"]*)"([^>]*)>/g, (m, s, rest) => { const d = P.img && P.img[s.replace(/&amp;/g, '&')]; return d ? `<img src="${d}"${rest} loading="lazy">` : ''; })
+  return h.replace(/<h4>([^<]+)<\/h4>(?=<p><b>\1<\/b>)/g, '').replace(/<img data-src="([^"]*)"([^>]*)>/g, (m, s, rest) => { const d = P.img && P.img[s.replace(/&amp;/g, '&')]; return d ? `<img src="${d}"${rest} loading="lazy">` : ''; })
     .replace(/<button class="aud" data-aud="([^"]*)">([\s\S]*?)<\/button>/g, (m, s, l) => P.aud && P.aud[s.replace(/&amp;/g, '&')] ? `<button class="aud" data-act="gAud" data-aud="${s}">${SPK}<span>${l}</span></button>` : `<span>${l}</span>`)
     .replace(/<a data-lesson="([^"]*)">/g, (m, id) => gItem(id) ? `<a href="#" data-act="lesson" data-id="${id}">` : '<a>');
 }
@@ -1948,11 +1948,15 @@ setK(localStorage.getItem(PRE + 'kl'));
 const kRec = id => S.gram['tk:' + id] || { id: 'tk:' + id, st: {} };
 const kSk = () => S.gram[KURS.skid] || { id: KURS.skid, h: {}, bad: {} };
 // у шага слов с дописанными словами (v) своя отметка: новые слова надо выучить, даже если шаг был пройден
-const kKey = (id, l, s) => { const x = ((KURS.themes[id] || {}).les || [])[l]; const st = x && x.s[s]; return l + '.' + s + (st && st.v ? 'v' + st.v : ''); };
+// разминка (ix 'w', kurs-tr7.js) в уже начатом занятии не нужна: kNext её пропускает
+// ключ прогресса шага: «занятие.шаг». У шагов турецкого курса постоянный номер ix (kurs-tr6.js): вставленные позже шаги
+// (разминка, дополнительные слова) не сдвигают отметки уже пройденных. opt — дополнительный шаг, план темы его не требует
+const kKey = (id, l, s) => { const x = ((KURS.themes[id] || {}).les || [])[l]; const st = x && x.s[s]; return l + '.' + (st && st.ix != null ? st.ix : s) + (st && st.v ? 'v' + st.v : ''); };
+const kOpt = (id, l, s) => { const x = KURS.themes[id].les[l]; return !!(x && x.s[s] && x.s[s].opt); };
 const kDone = (id, l, s) => { const v = kRec(id).st[kKey(id, l, s)]; return v == null ? null : v; };
 const kTestAt = id => { const L = KURS.themes[id].les; return [L.length - 1, L[L.length - 1].s.length - 1]; };
 const kPassed = id => (kDone(id, ...kTestAt(id)) || 0) >= 80;
-function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id]; for (let l = 0; l < T.les.length; l++) for (let s = 0; s < T.les[l].s.length; s++) if (kDone(id, l, s) == null) return [l, s]; return null; }
+function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id]; for (let l = 0; l < T.les.length; l++) for (let s = 0; s < T.les[l].s.length; s++) if (!kOpt(id, l, s) && kDone(id, l, s) == null && !(T.les[l].s[s].ix === 'w' && T.les[l].s.some((_, i) => kDone(id, l, i) != null))) return [l, s]; return null; }
 const kCur = () => Object.keys(KURS.themes).find(id => kNext(id)) || null;
 const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
 const kNum = id => 'Тема ' + (KURS.ROUTE.findIndex(x => x.id === id) + 1);
@@ -1976,7 +1980,7 @@ function kHome() {
 // что уже пройдено: виды заданий для тренировки и показанные слова
 function kPast() {
   const gens = new Set(), w = new Set(); let before = [];   // before — слова всех шагов до текущего: занятие могли открыть не по порядку
-  Object.keys(KURS.themes).forEach(id => { const p = kPassed(id); KURS.themes[id].les.forEach((L, l) => L.s.forEach((x, s) => { before.push(...(x.list || []).map(y => y[0])); if (!p && kDone(id, l, s) == null) return; (x.gens || []).forEach(g => gens.add(g)); before.forEach(y => w.add(y)); })); });
+  Object.keys(KURS.themes).forEach(id => { const p = kPassed(id); KURS.themes[id].les.forEach((L, l) => L.s.forEach((x, s) => { if (!x.opt || kDone(id, l, s) != null) before.push(...(x.list || []).map(y => y[0])); if (!p && kDone(id, l, s) == null) return; (x.gens || []).forEach(g => gens.add(g)); before.forEach(y => w.add(y)); })); });
   return { gens: [...gens], w };
 }
 function kSkills() {
@@ -1991,7 +1995,7 @@ function vKurs() {
   ${kSeg()}
   ${id ? `<div class="gact"><button class="gbig" ${kGo(id, nx)}><span class="sm">${nx.join() === '0,0' ? 'Начать' : 'Продолжить'}</span><b>${kNum(id)}. ${esc(KURS.themes[id].t)}</b><span class="sm">${capF(kWhere(id, nx))}</span></button></div>` : ''}${any ? '<div class="gact"><button class="gbig err" data-act="kTrain"><span class="sm">Около 7 минут, только пройденное</span><b>Тренировка по слабым местам</b></button></div>' : ''}
   <div><h3>${KURS.rt}</h3>${KURS.about ? `<p>${esc(KURS.about)}</p>` : ''}</div><div class="llist">${KURS.ROUTE.map((T, i) => { const sec = KURS.SEC && KURS.SEC[i] ? `<div class="ksec"><h4>${esc(KURS.SEC[i][0])}</h4><p class="sm mut">${esc(KURS.SEC[i][1])}</p></div>` : ''; const ex = T.d ? `<span class="kd" lang="${KL()}">${esc(T.d)}</span>` : ''; if (!T.les) return `${sec}<div class="lrow ksoon"><span class="ln">${i + 1}</span><span class="lt"><b>${esc(T.t || T)}</b>${ex}</span><span class="ls sm mut">скоро</span></div>`;
-    const n = T.les.reduce((a, l) => a + l.s.length, 0), d = T.les.reduce((a, l, li) => a + l.s.filter((_, si) => kDone(T.id, li, si) != null).length, 0);
+    const n = T.les.reduce((a, l) => a + l.s.filter(x => !x.opt).length, 0), d = T.les.reduce((a, l, li) => a + l.s.filter((x, si) => !x.opt && kDone(T.id, li, si) != null).length, 0);
     return `${sec}<button class="lrow${d === n || kPassed(T.id) ? ' done' : ''}" data-act="theme" data-id="${T.id}"><span class="ln">${i + 1}</span><span class="lt"><b>${esc(T.t)}</b>${ex}</span><span class="ls sm mut">${kPassed(T.id) ? 'пройдена' : d ? `${d} из ${n}` : (m => `${m} ${pl(m, 'занятие', 'занятия', 'занятий')} и проверка`)(T.les.length - 1)}</span></button>`; }).join('')}</div>
   ${kSkills()}</div></section>`;
 }
@@ -2001,7 +2005,7 @@ function vTheme() {
   return `<section class="band"><div class="wrap gwrap">${kPath([kNum(T.id)])}<h2>${esc(T.t)}</h2>${T.d ? `<p class="kd" lang="${KL()}">${esc(T.d)}</p>` : ''}<p>${esc(T.can)}</p>
   ${nx ? `<button class="btn go big-go" ${kGo(T.id, nx)}>${nx.join() === '0,0' ? 'Начать' : 'Продолжить'}<small>${T.les[nx[0]].s.length > 1 ? `Занятие ${nx[0] + 1}, ` : ''}${esc(kLow(T.les[nx[0]].s[nx[1]].t))}</small></button>` : `<p class="fb ok">Тема пройдена</p>${kNextTheme()}`}
   ${nx && nx.join() !== kTestAt(T.id).join() ? `<button class="link" ${kGo(T.id, kTestAt(T.id))}>Я это знаю, сразу к проверке</button>` : ''}
-  ${T.les.map((L, l) => `<div class="kles"><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b></span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></div>`).join('')}
+  ${T.les.map((L, l) => `<div class="kles"><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b>${s.opt ? '<span class="sm mut">дополнительно</span>' : ''}</span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></div>`).join('')}
   <div class="row"><button class="btn" data-act="kWords">Слова темы в карточки</button>${gOn() && T.gram ? `<button class="btn" data-act="lesson" data-id="${T.gram}">Подробная грамматика</button>` : ''}</div></div></section>`;
 }
 const kPrep = q => q.t === 'match' ? { ...q, R: shuffle(q.prs.map((_, i) => i)) } : q.t === 'order' ? { ...q, pool: gTiles(q) } : q.t === 'pick' ? { ...q, opts: q.o.slice() } : q;
@@ -2050,11 +2054,20 @@ function kSeedLa() {
   saveSet({ kseed: [...done, ...add] });
   if (!busyView()) render();
 }
+function kSeen(id, l, s) {
+  const out = [], ids = Object.keys(KURS.themes);
+  for (const tid of ids.slice(0, ids.indexOf(id) + 1)) KURS.themes[tid].les.forEach((L, li) => L.s.forEach((x, si) => {
+    if (tid === id && (li > l || li === l && si >= s)) return;
+    if (x.opt && !(tid === id && li === l) && kDone(tid, li, si) == null) return;
+    out.push(...(x.list || []));
+  }));
+  return out;
+}
 function kStart(id, l, s) {
   setKT(id);
   const S0 = KURS.themes[id].les[l].s[s], k = S0.k, T = KURS.themes[id], all = T.words, o = kOpts(); let qs = null;
   // слова, которые курс уже показал: прошлые темы и прошлые шаги этой. Остальные в задания не берём, если их нет среди выученных карточек
-  const ids = Object.keys(KURS.themes), prev = [...ids.slice(0, ids.indexOf(id)).flatMap(x => KURS.themes[x].les).flatMap(L => L.s), ...T.les.slice(0, l).flatMap(L => L.s), ...T.les[l].s.slice(0, s)].flatMap(x => x.list || []);
+  const prev = kSeen(id, l, s);
   o.skip = kSkip(new Set(prev.map(x => x[0])), o.known);
   if (k === 'words' && kDone(id, l, s) == null && kLearn(id, l, s, true)) return;   // все слова шага, и уже знакомые по колодам: знакомое уходит с первой оценки 4–5
   if (S0.split) qs = [...KURS.make([S0.gens[0]], S0.split, o), ...KURS.make([S0.gens[1]], S0.n - S0.split, o)];
@@ -2107,8 +2120,9 @@ const kNextTheme = () => { const ids = Object.keys(KURS.themes), at = ids.indexO
 function kAfterCards(K) { const nx = kNext(K.id); return `${nx ? `<button class="btn go big-go" ${kGo(K.id, nx)}>Дальше: ${esc(kLow(KURS.themes[K.id].les[nx[0]].s[nx[1]].t))}</button>` : ''}<button class="btn ghost big-go" data-act="theme" data-id="${K.id}">К плану темы</button>`; }
 function kNextBtn() {
   const E = view; if (E.train) return '<button class="btn pri" id="gnext" data-act="kurs">Готово</button>';
-  const nx = kNext(E.id), here = nx && nx[0] === E.l;
-  return `<div class="row">${nx ? `<button class="btn pri" id="gnext" ${kGo(E.id, nx)}>${here ? 'Дальше: ' : 'Следующее занятие: '}${esc(kLow(KURS.themes[E.id].les[nx[0]].s[nx[1]].t))}</button>` : kNextTheme()}<button class="btn" data-act="theme" data-id="${E.id}">К плану темы</button></div>`;
+  const nx = kNext(E.id), here = nx && nx[0] === E.l, L = KURS.themes[E.id].les[E.l], ox = L.s.findIndex((x, i) => i > E.s && x.opt && kDone(E.id, E.l, i) == null);
+  const opt = ox >= 0 && !(here && nx[1] < ox) ? `<button class="btn" ${kGo(E.id, [E.l, ox])}>Дополнительно: ${esc(kLow(L.s[ox].t))}${L.s[ox].list ? ` (${L.s[ox].list.length})` : ''}</button>` : '';
+  return `<div class="row">${nx ? `<button class="btn pri" id="gnext" ${kGo(E.id, nx)}>${here ? 'Дальше: ' : 'Следующее занятие: '}${esc(kLow(KURS.themes[E.id].les[nx[0]].s[nx[1]].t))}</button>` : kNextTheme()}${opt}<button class="btn" data-act="theme" data-id="${E.id}">К плану темы</button></div>`;
 }
 // теория: сначала объяснение, под ним страницы учебника, если они загружены в аккаунт
 function kBook(st) {
