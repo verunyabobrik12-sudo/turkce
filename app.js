@@ -4,7 +4,7 @@ const CFG = window.LEKSIKON_CONFIG || {};
 const SYNC_ON = !!(CFG.url && CFG.key);
 // Из одного кода собираются два приложения (build_castor.py): ЛингвоБобрик и LingvoCastor, только испанский.
 // Аккаунт и база общие. Колоды и карточки делятся по языку колоды; счётчики дня, настройки и прогресс грамматики у каждого свои.
-const CASTOR = false, FIBER = false, DEMO = true;   // сборка build_demo.py   // FIBER: LingvoFiber, только латынь (build_fiber.py)
+const CASTOR = false, FIBER = false, DEMO = true;   // демо курса турецкого: самостоятельный проект, код правится здесь
 const OWNL = 'tr';                   // язык отдельного приложения
 const KS = { tr: window.KURS };      // связные курсы: kurs.js — турецкий, kurs-hi.js — хинди
 let KURS = KS.tr || KS.la || null;                                            // курс, который открыт сейчас
