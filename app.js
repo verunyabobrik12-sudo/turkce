@@ -1600,14 +1600,14 @@ async function auth(up) {
 /* ---------- грамматика: уроки курса турецкого (de-fa.ru, по учебнику Hitit) ----------
    Тексты уроков лежат зашифрованными (data/g/*.bin): курс чужой, в открытом репозитории его не публикуем.
    Ключ вводится один раз кодом доступа и хранится в настройках аккаунта (set.main.gk), поэтому на других устройствах открывается сам. */
-const GDIRS = CASTOR ? ['ges'] : ['g'], GCACHE = CASTOR ? 'lc-gram' : 'lb-gram';   // у каждого курса своя папка и свой код: турецкий — g, испанский — ges
+const GDIRS = CASTOR ? ['ges'] : ['g'], GCACHE = CASTOR ? 'lc-gram' : DEMO ? 'ld-gram' : 'lb-gram';   // кэши общие для всего github.io: у каждого приложения свой   // у каждого курса своя папка и свой код: турецкий — g, испанский — ges
 const gDir = () => 'data/' + GDIRS[0] + '/';
 const GL = () => (GR.idx && GR.idx.lang) || (CASTOR ? 'es' : 'tr');   // язык курса: проверка ответов, озвучка, подписи
 const GR = { idx: null, key: null, pages: {}, busy: null, err: '', pre: false };
 const b64e = u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const gOn = () => !!setts().gk && GDIRS.includes(setts().gd || 'g');
-const gShow = () => !DEMO && (CASTOR || gOn() || hasTR());
+const gShow = () => DEMO || CASTOR || gOn() || hasTR();   // в демо грамматика — справочник правил без упражнений, код в config.js (build_demo.py)
 async function gKeyOf(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
 async function gOpen(buf, key) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
@@ -1684,6 +1684,7 @@ const gWait = (back) => `<section class="band"><div class="wrap gwrap">${back ||
 
 /* общий экран раздела */
 function vGram() {
+  if (DEMO && !gOn()) { if (!GR.err) gNeed(() => gUnlock(CFG.gcode || '')); return gWait('<h2>Грамматика</h2>'); }
   if (!gOn()) return `<section class="band"><div class="wrap gwrap"><h2>Грамматика</h2><div class="panel glock"><p>Уроки грамматики по учебникам: правила с примерами и упражнения с проверкой.</p><p class="sm mut">Курс личный, поэтому открывается по коду доступа. Код нужно ввести один раз: потом курс откроется на всех ваших устройствах.</p>
     <form id="gkf" class="row"><input type="text" id="gk" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" style="flex:1 1 200px"><button class="btn pri">Открыть</button></form><p class="sm" id="gk-msg" role="status"></p></div></div></section>`;
   if (!GR.idx) { if (!GR.err) gNeed(gIndex); return gWait('<h2>Грамматика</h2>'); }
