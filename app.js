@@ -573,7 +573,7 @@ function vHome() {
   const fl = folders(), loose = ds.filter(d => !d.folder);
   const tiles = [...fl.map((f, i) => classTile(f, ds.filter(d => d.folder === f), i)), loose.length ? classTile('', loose, fl.length) : ''].join('');
   const rec = ds.filter(d => d.used && d.used > (d.created || 0) + 1000).sort((a, b) => b.used - a.used).slice(0, 3);
-  return `<section class="band hband"><div class="wrap home">${kSeg()}${installTip()}${planBar()}${kHome()}
+  return `<section class="band hband"><div class="wrap home">${kSeg()}${kHome()}${planBar()}${installTip()}
   ${rec.length ? `<div class="lib-h"><h2>Недавние колоды</h2></div><div class="dlist">${rec.map(drow).join('')}</div>` : ''}${pathCard()}
   <div class="lib-h"><h2>Мои классы</h2><button class="btn" data-act="addMenu">+ Добавить</button></div>
   <div class="ctiles">${tiles}</div></div></section>`;
@@ -1970,7 +1970,7 @@ const kPath = (...p) => `<nav class="kpath" aria-label="Где вы"><button cla
 function kHome() {
   if (!kShow()) return '';
   const id = kCur();
-  return `<button class="gbig khome" data-act="kurs"><span class="sm">Курс ${KURS.of}</span><b>${id ? `${kNum(id)}. ${esc(KURS.themes[id].t)}` : 'Готовые темы пройдены'}</b>${id ? `<span class="sm">Дальше: ${esc(kWhere(id, kNext(id)))}</span>` : ''}</button>`;
+  return `<button class="gbig khome" data-act="kurs"><span class="sm">Курс ${KURS.of}</span><b>${id ? `${kNum(id)}. ${esc(KURS.themes[id].t)}` : 'Готовые темы пройдены'}</b>${id ? `<span class="sm">Дальше: ${esc(kWhere(id, kNext(id)))}</span>` : ''}<span class="khgo">${id && kNext(id).join() === '0,0' && id === Object.keys(KURS.themes)[0] ? 'Начать курс' : 'Открыть курс'} →</span></button>`;
 }
 // что уже пройдено: виды заданий для тренировки и показанные слова
 function kPast() {
@@ -2016,6 +2016,21 @@ function kCards(T, list) {
     const c = put('card', newCard(id, { term: w + (alt && alt.length ? ` (${alt.join(', ')})` : ''), tr, ex: ex || '', note: note || '', created: t0 + j })); have.set(kWKey(w, tr), c.id); out.push(c.id); n++;
   });
   return { ids: out, n };
+}
+function kSeedDemo() {
+  if (!DEMO || setts().dseed) return;
+  const ids = Object.keys(KURS.themes), base = now(), have = new Set();
+  decks().forEach(d => cardsOf(d.id).forEach(c => have.add(kWKey(c.term.replace(/ \(.*$/, ''), c.tr))));
+  ids.forEach((tid, ti) => {
+    const T = KURS.themes[tid], id = 'kurs-' + KL() + '-' + tid, t0 = base + ti * 10000;
+    if (!S.deck[id]) put('deck', { id, name: T.t, lang: KL(), dir: 'rev', both: 'off', folder: KURS.folder, created: t0, used: 0, best: 0 });
+    T.les.flatMap(L => L.s).flatMap(x => x.list || []).forEach(([w, tr, alt, ex, note], j) => {
+      const k = kWKey(w, tr); if (have.has(k)) return; have.add(k);
+      put('card', newCard(id, { term: w + (alt && alt.length ? ` (${alt.join(', ')})` : ''), tr, ex: ex || '', note: note || '', created: t0 + j }));
+    });
+  });
+  saveSet({ dseed: 1 });
+  if (!busyView()) render();
 }
 function kLearn(id, l, s, all) {
   const T = KURS.themes[id], ids = kCards(T, T.les[l].s[s].list).ids, todo = all ? ids : ids.filter(x => (S.card[x].conf || 0) < 4);
@@ -2350,7 +2365,7 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(typo))).observe(
   render();
   gcImgs(); setTimeout(migrateImgs, 800);
   if (recTok) recoveryModal();
-  if (sess) sync(); else { kSeedLa(); kImgLa(); }
+  if (sess) sync(); else { kSeedLa(); kImgLa(); kSeedDemo(); }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 })();

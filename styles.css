@@ -806,7 +806,7 @@ body.focus{--mut:#6f5a47}
 .sq.no{background:#fbdcd6;border-color:#b4432f;cursor:default}
 
 /* курс турецкого */
-.khome{width:100%;margin-top:14px}
+.khome{width:100%;margin-top:14px;margin-bottom:14px}
 .ksoon{opacity:.6;cursor:default}.ksoon:hover{border-color:var(--line)}
 .kles{display:grid;gap:10px}.kles .kwset{justify-self:start;margin-top:-4px}.kskp h3{margin:0}
 .ksk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.ksk .bar{grid-column:1/-1}
@@ -907,3 +907,8 @@ body.focus .study:has(.dkb)>.flash{min-height:130px}
 .kimg { margin: 0 0 14px; }
 .kimg img { display: block; width: auto; height: auto; max-width: 100%; max-height: 42vh; margin: 0; border-radius: 14px; cursor: zoom-in; }
 .kimg.big img { max-height: none; cursor: zoom-out; }
+
+/* демо: кнопка на плашке курса */
+.khome{position:relative;padding-right:170px}
+.khgo{position:absolute;right:18px;top:50%;transform:translateY(-50%);background:#fff;color:var(--co);font-weight:800;border-radius:999px;padding:10px 18px;white-space:nowrap}
+@media (max-width:560px){.khome{padding-right:18px}.khgo{position:static;transform:none;justify-self:start;margin-top:10px}}
