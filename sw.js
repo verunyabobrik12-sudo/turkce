@@ -1,4 +1,4 @@
-const V = 'turkcedemo-v2';   // поднимать после каждой правки
+const V = 'turkcedemo-v3';   // поднимать после каждой правки
 const SHELL = ['./', 'index.html', 'styles.css', 'fonts/fonts.css', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2', 'fonts/nunito-cyrillic.woff2', 'fonts/nunito-cyrillic-ext.woff2', 'app.js', 'kurs.js', 'kurs-hi2.js', 'kurs-tr2.js', 'kurs-tr3.js', 'kurs-tr4.js', 'kurs-tr5.js', 'kurs-tr6.js', 'kurs-tr7.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'assets/bob/idle.webp', 'assets/bob/blink.webp', 'assets/bob/joy.webp', 'assets/bob/slap.webp', 'assets/bob/think.webp', 'assets/bob/love.webp', 'assets/bob/sleep.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('turkcedemo-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

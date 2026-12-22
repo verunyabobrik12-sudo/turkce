@@ -912,3 +912,10 @@ body.focus .study:has(.dkb)>.flash{min-height:130px}
 .khome{position:relative;padding-right:170px}
 .khgo{position:absolute;right:18px;top:50%;transform:translateY(-50%);background:#fff;color:var(--co);font-weight:800;border-radius:999px;padding:10px 18px;white-space:nowrap}
 @media (max-width:560px){.khome{padding-right:18px}.khgo{position:static;transform:none;justify-self:start;margin-top:10px}}
+/* демо: свёрнутые занятия в плане темы */
+details.kles>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0}
+details.kles>summary::-webkit-details-marker{display:none}
+details.kles>summary h3{margin:0}
+details.kles>summary h3::before{content:'▸';display:inline-block;width:1.1em;transition:transform .15s}
+details.kles[open]>summary h3::before{transform:rotate(90deg)}
+details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
