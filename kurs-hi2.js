@@ -149,6 +149,19 @@ E.sort = (t, task, cols, items) => ({ k: 'form', form: 'sort', t, task, cols, it
 E.text = (t, tx, qs) => ({ k: 'text', t, tx: lines(tx), qs: lines(qs).map(l => { const [q, r] = two(l, ' => '), o = r.split('|').map(nfc); return [q, [o[0]], o]; }) });
 E.dlg = (t, s) => ({ k: 'dlg', t, lines: lines(s).map(l => { const [a, b] = two(l, ': '); if (a !== '—') return [a, b]; const [ru, hi] = two(b, ' = '); return ['', ru, hi.split(' // ').map(nfc)]; }) });
 E.free = (t, task, sample) => ({ k: 'free', t, task, sample: nfc(sample) });
+/* глава для чтения (сюжетные курсы): строки — абзацы; [слово|подсказка] — перевод по нажатию; строка в скобках — ремарка по-русски;
+   «Имя: реплика» — имя жирным; после строки --- идёт перевод. Кнопка «Послушать» читает текст голосом устройства (kReadSay в app.js) */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), unG = s => s.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1');
+E.read = (t, src) => {
+  const [txt, ru = ''] = src.split(/\n\s*---\s*\n/), word = p => esc(p).replace(/\[([^\]|]+)\|([^\]]+)\]/g, (_, w, g) => `<span class="lgw" data-act="kGloss" data-g="${g.trim()}">${w}</span>`);
+  const line = p => /^\(.*\)$/.test(p) ? `<p class="kst" lang="ru">${esc(p.slice(1, -1))}</p>` : (m => m ? `<p><b>${esc(m[1])}:</b> ${word(m[2])}</p>` : `<p>${word(p)}</p>`)(p.match(/^([^:[(]{2,24}): (.*)$/));
+  const html = `<p class="sm mut">Слова с точечным подчёркиванием можно нажать: появится перевод. Остальное вы уже знаете.</p><div class="row"><button class="btn" data-act="kReadSay">Послушать</button><button class="btn ghost" data-act="kReadStop">Стоп</button></div><div class="lread kcl" lang="${K.L}">${lines(txt).map(line).join('')}</div>`
+    + (ru ? `<details class="ltr"><summary>Перевод</summary>${lines(ru).map(p => `<p>${esc(p)}</p>`).join('')}</details>` : '');
+  return { k: 'rule', t, btn: 'Прочитано, дальше', html, plain: lines(txt).filter(p => !/^\(.*\)$/.test(p)).map(unG) };
+};
+/* вопросы к главе: «вопрос => верный | неверный | …» — выбор; «вопрос => ответ // другой верный» — ответ вписывают */
+E.qs = (t, R, src) => { const T = E.text(t, R.plain.join('\n'), ''); T.qs = lines(src).map(l => { const i = l.indexOf(' => '), q = l.slice(0, i).trim(), r = l.slice(i + 4); return r.includes(' | ') ? [q, [r.split(' | ')[0].trim()], r.split(' | ').map(nfc)] : [q, r.split(' // ').map(nfc)]; }); return T; };
+E.culture = (t, s) => ({ ...E.rule(t, s), btn: 'Дальше' });
 const KIND = { S: null, T: 'T', R: 'R', P: 'P' };
 E.bank = (id, hint, banks) => { const B = BANK[id] = BANK[id] || {}; Object.entries(banks).forEach(([n, b]) => { const k = Object.keys(b).find(x => x !== 'hint' && x !== 'nh'); B[n] = { k, l: parse[k](b[k]), hint: b.hint || hint, nh: b.nh }; }); };
 /* 'a:gap,spot p' → ['id.a.gap', 'id.a.spot', 'id.p.P'] */

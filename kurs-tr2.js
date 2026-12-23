@@ -99,41 +99,42 @@ bank('t01', 'Вспомните, кто говорит и в какое врем
 K.SK.t01 = 'Приветствия во фразах';
 more('t01', 0,
   d('Реплика к реплике', 12, 'p r z:gap,fix'),
-  cloze('Вечер в гостях', 'Мурат пришёл в гости к Айше. Выберите, что говорят хозяйка и гость.', `
+  cloze('Гости из Анкары', 'Вечером в пансион приезжают новые гости, пожилая пара из Анкары. Утром уезжает немецкий турист Ханс. Выберите, что говорят Айше и гости.', `
     (Восемь вечера. Звонок в дверь, Айше открывает.)
-    Ayşe: {İyi akşamlar|Günaydın|İyi geceler}, Murat! {Hoş geldiniz|Hoş bulduk|Hoşça kal}!
-    Murat: {Hoş bulduk|Hoş geldiniz|Rica ederim}!
-    (Айше ставит перед гостем чай.)
+    Ayşe: {İyi akşamlar|Günaydın|İyi geceler}! {Hoş geldiniz|Hoş bulduk|Hoşça kal}!
+    Orhan Bey: {Hoş bulduk|Hoş geldiniz|Rica ederim}!
+    (Айше ставит перед гостями чай.)
     Ayşe: {Buyurun|Pardon|Görüşürüz}!
-    Murat: {Teşekkürler|Rica ederim|Günaydın}!
+    Seda Hanım: {Teşekkürler|Rica ederim|Günaydın}!
     Ayşe: {Rica ederim|Hoş bulduk|Teşekkürler}.
-    (Полночь. Мурат встаёт и идёт к двери.)
-    Murat: {Hoşça kal|Güle güle|Hoş geldiniz}, Ayşe! {İyi geceler|Günaydın|Hoş bulduk}!
-    Ayşe: {Güle güle|Hoşça kal|Hoş bulduk}! Görüşürüz!`),
+    (Утро. Ханс с рюкзаком идёт к двери.)
+    Hans: {Hoşça kal|Güle güle|Hoş geldiniz}, Ayşe! {Teşekkür ederim|Rica ederim|Hoş bulduk}!
+    Ayşe: {Güle güle|Hoşça kal|Hoş bulduk}! {İyi yolculuklar|İyi geceler|Hoş geldin}!`),
   note('z:tr 6, z:ear 3'));
 more('t01', 1,
   tab('Чьё имя', 'Впишите форму слова «ad», потом фразу «… зовут Али».', ['Кто', 'Имя', 'Фраза'], [['ben', '?adım', '?Adım Ali'], ['sen', '?adın', '?Adın Ali'], ['o', '?adı', '?Adı Ali'], ['siz', '?adınız', '?Adınız Ali']]),
   d('Фразы о знакомстве', 12, 'n:gap,fix,ord,tr'),
-  cloze('Первый день на курсах', 'Первый урок на курсах турецкого. Элиф знакомится с Муратом, потом подходит Али. Поставьте «ad» в нужную форму или выберите слово.', `
-    (Элиф садится рядом с незнакомым студентом.)
-    Elif: Merhaba! {Adım:ad} Elif. {Adınız:ad} ne?
-    Murat: Ben Murat. Memnun {oldum|bulduk|ederim}.
-    Elif: Ben {de|ne|kim} memnun oldum. O {kim|ne|de}?
-    (К ним подходит ещё один студент.)
-    Murat: O Ali. Merhaba, Ali!
-    Ali: Merhaba! {Adın:ad} ne?
-    Murat: {Adım:ad} Murat.`),
+  cloze('Али и гости', 'Завтрак в пансионе. Али подсаживается к гостям из Анкары. Поставьте «ad» в нужную форму или выберите слово.', `
+    (Али садится за стол к пожилому гостю.)
+    Ali: Merhaba! {Adım:ad} Ali. {Adınız:ad} ne?
+    Orhan Bey: Ben Orhan. Memnun {oldum|bulduk|ederim}.
+    Ali: Ben {de|ne|kim} memnun oldum. O {kim|ne|de}?
+    (Али показывает на соседний стол: там Мурат что-то пишет в блокноте. Седа-ханым познакомилась с ним ещё вчера.)
+    Seda Hanım: O Murat Bey.
+    (Под столом мяукает белая кошка. Седа-ханым показывает на неё.)
+    Seda Hanım: {Adı:ad} ne?
+    Ali: {Adı:ad} Pamuk!`),
   note('n:tr 6, n:ear 3'));
 more('t01', 2,
   d('Как дела: разное', 12, 'q h:gap,fix,tr v'),
-  cloze('Две встречи', 'Утром Элиф спешит на работу и по дороге встречает двоих: друга и пожилого соседа. Выберите подходящее.', `
-    (У подъезда Элиф видит своего друга Али.)
-    Elif: Merhaba Ali! {Nasılsın|Nasılsınız|Yorgunum}?
-    Ali: İyiyim, teşekkürler. Ya {sen|siz|ben}?
+  cloze('Утро Элиф', 'Элиф спешит на работу и по дороге встречает двоих: племянника Али и гостя пансиона Мурата. Выберите подходящее.', `
+    (На лестнице Элиф видит Али с портфелем.)
+    Elif: Günaydın, Ali! {Nasılsın|Nasılsınız|Yorgunum}?
+    Ali: İyiyim! Ya {sen|siz|ben}?
     Elif: Biraz {yorgunum|adım|siz}. {Görüşürüz|Hoş geldiniz|Buyurun}!
-    (У остановки стоит сосед, пожилой Мехмет-бей. Элиф говорит с ним на «вы».)
-    Elif: Günaydın, Mehmet Bey! {Nasılsınız|Nasılsın|Adın}?
-    Mehmet Bey: Teşekkürler, çok {iyiyim|değil|biraz}. Sen nasılsın, Elif?
+    (У двери стоит Мурат. С гостем Элиф пока на «вы».)
+    Elif: Günaydın, Murat Bey! {Nasılsınız|Nasılsın|Adın}?
+    Murat: Teşekkürler, çok {iyiyim|değil|biraz}. Siz nasılsınız, Elif Hanım?
     Elif: Ben {de|ya|ne} iyiyim, teşekkürler.`),
   note('h:tr 4, v 4, n:tr 2, h:ear 3'));
 spr('t01', 0, 1, `

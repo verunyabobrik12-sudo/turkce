@@ -10,6 +10,9 @@ if (window.KURS) (() => {
 const K = window.KURS, ids = Object.keys(K.themes);
 const core = L => [...new Set(L.s.filter(s => (s.k === 'drill' && s.gens) || s.parts).flatMap(s => s.parts ? s.parts.flatMap(p => p.gens) : s.gens).filter(g => !/\.(ist|iph)\d/.test(g)))];
 const isTest = L => L.s.some(s => s.k === 'test');
+/* сюжет (kurs-story.js): глава, вопросы к ней, заметка и задания по картинкам и пословицам остаются отдельными шагами на своих местах */
+const story = s => !!s.plain || /^(Турция и турки|Bölüm|Вопросы к главе)/.test(s.t);
+const keep = s => !!s.img || /^Как говорят/.test(s.t);
 
 ids.forEach((id, ti) => K.themes[id].les.forEach((L, l) => {
   if (isTest(L) || L.s.some(s => s.k === 'warm') || id === 't01') return;   // в теме 1 фраз вежливости мало: лишняя разминка — те же формулы ещё раз
@@ -24,20 +27,20 @@ const merge = (ds, t) => ds.length === 1 ? ds[0] : {
 };
 ids.forEach(id => K.themes[id].les.forEach(L => {
   if (isTest(L)) return;
-  const S = L.s, firstTalk = S.findIndex(s => ['dlg', 'text', 'free'].includes(s.k));
-  const words = S.filter(s => s.k === 'words'), drills = S.map((s, i) => [s, i]).filter(([s]) => s.k === 'drill' && s.gens);
+  const S = L.s, firstTalk = S.findIndex(s => ['dlg', 'text', 'free'].includes(s.k) && !story(s)), gram = S.find(s => s.k === 'rule' && !story(s));
+  const words = S.filter(s => s.k === 'words'), drills = S.map((s, i) => [s, i]).filter(([s]) => s.k === 'drill' && s.gens && !keep(s));
   const isNew = s => /\.(ist|iph)\d/.test(s.gens.join(' '));
   const A = drills.filter(([s, i]) => !isNew(s) && (firstTalk < 0 || i < firstTalk)).map(([s]) => s);
   const B = drills.map(([s]) => s).filter(s => !A.includes(s));
   const mA = A.length ? merge(A, 'Отработка правила') : null, mB = B.length ? merge(B, 'Фразы и новые слова') : null, forms = S.filter(x => x.k === 'form'), out = [];
   S.forEach(s => {
     if (s.k === 'words') { if (s === words[0]) out.push(words.length === 1 ? s : { ...s, t: 'Новые слова', list: words.flatMap(w => w.list) }); return; }
-    if ((s.k === 'drill' && s.gens) || s.k === 'form') return;
+    if ((s.k === 'drill' && s.gens && !keep(s)) || s.k === 'form') return;
     if (s.k === 'note' && mB) out.push(mB);
     out.push(s);
-    if (s.k === 'rule') out.push(...forms, ...(mA ? [mA] : []));
+    if (s === gram) out.push(...forms, ...(mA ? [mA] : []));
   });
-  if (!S.some(x => x.k === 'rule')) out.splice(out.findIndex(x => x.k !== 'warm' && x.k !== 'words') >>> 0, 0, ...forms, ...(mA ? [mA] : []));
+  if (!gram) out.splice(out.findIndex(x => x.k !== 'warm' && x.k !== 'words') >>> 0, 0, ...forms, ...(mA ? [mA] : []));
   if (mB && !out.includes(mB)) out.push(mB);
   L.s = out;
 }));
@@ -94,9 +97,9 @@ K.themes.t01.les.forEach((L, l) => { if (isTest(L)) return; L.s.forEach(s => {
     const j = st.list.findIndex(x => x[0] === after); st.list.splice(j >= 0 ? j + 1 : st.list.length, 0, item);
   });
   const L2 = K.themes.t01.les[1], w = L2.s.find(s => s.t === 'Новые слова: кто'), i = w.list.findIndex(x => x[0] === 'o');
-  w.list.splice(i + 1, 0, ['biz', 'Мы'], ['onlar', 'Они']);
+  if (!w.list.some(x => x[0] === 'biz')) w.list.splice(i + 1, 0, ['biz', 'Мы'], ['onlar', 'Они']);
   const r = L2.s.find(s => s.k === 'rule');
-  r.html = r.html.replace('<p>«Меня зовут»', `<h3>Личные местоимения</h3>
+  if (!r.html.includes('Личные местоимения')) r.html = r.html.replace('<p>«Меня зовут»', `<h3>Личные местоимения</h3>
         ${'<div class="tw"><table><tr><th colspan="2">Один</th><th colspan="2">Много</th></tr>' + [['ben', 'я', 'biz', 'мы'], ['sen', 'ты', 'siz', 'вы; вежливое «Вы»'], ['o', 'он, она, оно', 'onlar', 'они']].map(a => `<tr><td><b lang="tr">${a[0]}</b></td><td>${a[1]}</td><td><b lang="tr">${a[2]}</b></td><td>${a[3]}</td></tr>`).join('') + '</table></div>'}
         <p>Рода в турецком нет: <b lang="tr">o</b> значит и «он», и «она», и «оно». Местоимения часто опускают, потому что лицо видно по окончанию; это будет в теме 6.</p>
         <h3>Как сказать «меня зовут»</h3>

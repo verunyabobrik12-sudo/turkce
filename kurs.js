@@ -233,15 +233,19 @@ const T01 = {
         <h3>Нюансы</h3>
         <ul><li><b lang="tr">İyi günler</b> и <b lang="tr">iyi akşamlar</b> говорят и при встрече, и на прощание, например выходя из магазина.</li><li><b lang="tr">İyi geceler</b> только прощание. Входить с ним в ресторан нельзя.</li></ul>` },
       { k: 'drill', t: 'Что сказать?', n: 8, gens: ['sitPick'] },
-      { k: 'words', t: 'Новые слова: вежливость', list: [['teşekkürler', 'Спасибо', ['teşekkür ederim', 'sağ ol', 'sağ olun']], ['rica ederim', 'Не за что'], ['lütfen', 'Пожалуйста (просьба)'], ['pardon', 'Извините'], ['evet', 'Да'], ['hayır', 'Нет (ответ на вопрос)'], ['hoş geldiniz', 'Добро пожаловать'], ['hoş bulduk', 'Ответ на «добро пожаловать»'], ['buyurun', 'Прошу (когда подают или приглашают)']] },
+      { k: 'words', t: 'Новые слова: вежливость', list: [['teşekkürler', 'Спасибо (коротко)', ['teşekkür ederim', 'sağ ol', 'sağ olun']], ['rica ederim', 'Не за что'], ['lütfen', 'Пожалуйста (просьба)'], ['pardon', 'Извините'], ['evet', 'Да'], ['hayır', 'Нет (ответ на вопрос)'], ['hoş geldiniz', 'Добро пожаловать'], ['hoş bulduk', 'Ответ на «добро пожаловать»'], ['buyurun', 'Прошу (когда подают или приглашают)']] },
       { k: 'drill', t: 'Ситуации', n: 12, gens: ['sit'] },
-      { k: 'dlg', t: 'Диалог: вы пришли в гости', lines: [
-        ['Ayşe', 'Hoş geldiniz!'], ['', 'Ответьте на приветствие.', ['Hoş bulduk']], ['Ayşe', 'Buyurun!'], ['', 'Спасибо!', ['Teşekkürler', 'Teşekkür ederim', 'Sağ olun', 'Sağ ol', 'Çok teşekkürler']],
-        ['Ayşe', 'Rica ederim.'], ['', 'Вы уходите: попрощайтесь.', ['Hoşça kal', 'Hoşça kalın', 'Görüşürüz', 'İyi günler', 'İyi akşamlar']], ['Ayşe', 'Güle güle!']] },
+      { k: 'dlg', t: 'Диалог: утро после приезда', task: 'Вы — Мурат. Утром вы спускаетесь к завтраку, Хасан-бей накрывает на стол. Потом вы уходите в город.', lines: [
+        ['Hasan', 'Günaydın!'], ['', 'Доброе утро!', ['Günaydın']], ['Hasan', 'Buyurun!'], ['', 'Спасибо!', ['Teşekkürler', 'Teşekkür ederim', 'Sağ olun', 'Sağ ol', 'Çok teşekkürler']],
+        ['Hasan', 'Rica ederim.'], ['', 'Вы уходите: попрощайтесь.', ['Hoşça kal', 'Hoşça kalın', 'Görüşürüz', 'İyi günler', 'Görüşmek üzere']], ['Hasan', 'Güle güle!']] },
     ] },
     { t: 'Как вас зовут?', s: [
-      { k: 'words', t: 'Новые слова: кто', list: [['ben', 'Я'], ['sen', 'Ты'], ['siz', 'Вы'], ['o', 'Он, она, оно'], ['ad', 'Имя', ['isim']], ['ne', 'Что'], ['kim', 'Кто'], ['ben de', 'Я тоже'], ['memnun oldum', 'Приятно познакомиться']] },
+      { k: 'words', t: 'Новые слова: кто', list: [['ben', 'Я'], ['sen', 'Ты'], ['siz', 'Вы'], ['o', 'Он, она, оно'], ['biz', 'Мы'], ['onlar', 'Они'], ['ad', 'Имя', ['isim']], ['ne', 'Что'], ['kim', 'Кто'], ['ben de', 'Я тоже'], ['memnun oldum', 'Приятно познакомиться']] },
       { k: 'rule', t: 'Правило: adım, adın, adınız', html: `
+        <h3>Личные местоимения</h3>
+        <div class="tw"><table><tr><th colspan="2">Один</th><th colspan="2">Много</th></tr><tr><td><b lang="tr">ben</b></td><td>я</td><td><b lang="tr">biz</b></td><td>мы</td></tr><tr><td><b lang="tr">sen</b></td><td>ты</td><td><b lang="tr">siz</b></td><td>вы; вежливое «Вы»</td></tr><tr><td><b lang="tr">o</b></td><td>он, она, оно</td><td><b lang="tr">onlar</b></td><td>они</td></tr></table></div>
+        <p>Рода в турецком нет: <b lang="tr">o</b> значит и «он», и «она», и «оно». Местоимения часто опускают, потому что лицо видно по окончанию; это будет в теме 6.</p>
+        <h3>Как сказать «меня зовут»</h3>
         <p>«Меня зовут» по-турецки звучит как «моё имя». Слово <b lang="tr">ad</b> (имя) получает окончание, и оно показывает, чьё это имя. Отдельное слово «мой» не нужно.</p>
         ${tab([['Чьё', 'Форма', 'Пример'], ['моё', '<b lang="tr">adım</b>', '<span lang="tr">Adım Ali.</span> Меня зовут Али.'], ['твоё', '<b lang="tr">adın</b>', '<span lang="tr">Adın ne?</span> Как тебя зовут?'], ['его, её', '<b lang="tr">adı</b>', '<span lang="tr">Adı Elif.</span> Её зовут Элиф.'], ['ваше', '<b lang="tr">adınız</b>', '<span lang="tr">Adınız ne?</span> Как вас зовут?']])}
         <p>Дословно вопрос значит «имя твоё что?». Вопросительное слово стоит в конце.</p>
@@ -251,8 +255,8 @@ const T01 = {
         <h3>Нюансы</h3>
         <ul><li><b lang="tr">Sen</b> говорят друзьям, детям и родным, <b lang="tr">siz</b> незнакомым, старшим и нескольким людям сразу.</li><li>В турецком нет рода: <b lang="tr">o</b> это и он, и она.</li><li>Пока запомните четыре формы целиком. Само правило будет в теме про семью.</li></ul>` },
       { k: 'drill', t: 'Тренажёр: имена', n: 10, gens: ['nm'] },
-      { k: 'dlg', t: 'Диалог: знакомство', lines: [
-        ['Murat', 'Merhaba! Ben Murat. Adınız ne?'], ['', 'Меня зовут Элиф.', ['Adım Elif', 'Benim adım Elif', 'Ben Elif']], ['Murat', 'Memnun oldum.'], ['', 'Мне тоже приятно.', ['Ben de memnun oldum', 'Ben de']],
+      { k: 'dlg', t: 'Диалог: вечер в гостиной', task: 'Вы — Седа-ханым из Анкары, гостья пансиона. Вечером в гостиной к вам подходит другой гость.', lines: [
+        ['Murat', 'Merhaba! Ben Murat. Adınız ne?'], ['', 'Меня зовут Седа.', ['Adım Seda', 'Benim adım Seda', 'Ben Seda']], ['Murat', 'Memnun oldum.'], ['', 'Мне тоже приятно.', ['Ben de memnun oldum', 'Ben de']],
         ['Murat', 'İyi günler, görüşürüz!'], ['', 'Увидимся!', ['Görüşürüz', 'İyi günler, görüşürüz']]] },
     ] },
     { t: 'Как дела?', s: [
@@ -265,9 +269,9 @@ const T01 = {
         <h3>Нюансы</h3>
         <ul><li>После ответа принято спросить в ответ: <b lang="tr">Ya sen?</b> или <b lang="tr">Ya siz?</b></li><li><b lang="tr">Ya</b> здесь значит «а», как в «а ты?».</li><li>Окончания «я, ты, вы» подробно разберём в теме 6.</li></ul>` },
       { k: 'drill', t: 'Тренажёр: как дела', n: 11, gens: ['how'] },
-      { k: 'dlg', t: 'Диалог: встреча', lines: [
+      { k: 'dlg', t: 'Диалог: встреча у двери', task: 'Вы — Орхан-бей, муж Седы-ханым. Утром у двери пансиона вы встречаете молодую женщину, вы ещё не знакомы.', lines: [
         ['Elif', 'Günaydın! Nasılsınız?'], ['', 'Спасибо, хорошо. А у вас?', ['Teşekkürler, iyiyim. Ya siz', 'İyiyim, teşekkürler. Ya siz', 'Teşekkür ederim, iyiyim. Ya siz', 'İyiyim, teşekkür ederim. Ya siz', 'Teşekkürler, iyiyim. Siz nasılsınız', 'İyiyim, teşekkürler. Siz nasılsınız']],
-        ['Elif', 'Ben de iyiyim. Adınız ne?'], ['', 'Меня зовут Мурат. А вас?', ['Adım Murat. Ya siz', 'Adım Murat. Sizin adınız ne', 'Adım Murat. Adınız ne', 'Ben Murat. Ya siz', 'Benim adım Murat. Ya siz', 'Benim adım Murat. Sizin adınız ne']], ['Elif', 'Ben Elif. Memnun oldum.'], ['', 'Мне тоже приятно.', ['Ben de memnun oldum', 'Ben de']]] },
+        ['Elif', 'Ben de iyiyim. Adınız ne?'], ['', 'Меня зовут Орхан. А вас?', ['Adım Orhan. Ya siz', 'Adım Orhan. Sizin adınız ne', 'Adım Orhan. Adınız ne', 'Ben Orhan. Ya siz', 'Benim adım Orhan. Ya siz', 'Benim adım Orhan. Sizin adınız ne']], ['Elif', 'Ben Elif. Memnun oldum.'], ['', 'Мне тоже приятно.', ['Ben de memnun oldum', 'Ben de']]] },
       { k: 'free', t: 'Свой диалог', ph: 'Merhaba!…', task: 'Напишите диалог из 6–8 реплик: два человека здороваются, знакомятся, спрашивают, как дела, и прощаются. Потом прочитайте вслух за обоих.', sample: 'Merhaba! Adım Elif. Adınız ne? Ben Murat. Memnun oldum. Ben de. Nasılsınız? Teşekkürler, çok iyiyim. Ya siz? Biraz yorgunum. İyi akşamlar, hoşça kal! Güle güle!' },
     ] },
     { t: 'Проверка темы', s: [{ k: 'test', t: 'Проверка темы', n: 18, gens: ['sit', 'nm', 'how'] }] },
