@@ -11,7 +11,7 @@ const K = window.KURS, ids = Object.keys(K.themes);
 const core = L => [...new Set(L.s.filter(s => (s.k === 'drill' && s.gens) || s.parts).flatMap(s => s.parts ? s.parts.flatMap(p => p.gens) : s.gens).filter(g => !/\.(ist|iph)\d/.test(g)))];
 const isTest = L => L.s.some(s => s.k === 'test');
 /* сюжет (kurs-story.js): глава, вопросы к ней, заметка и задания по картинкам и пословицам остаются отдельными шагами на своих местах */
-const story = s => !!s.plain || /^(Турция и турки|Bölüm|Вопросы к главе)/.test(s.t);
+const story = s => !!s.plain || /^(Турецкие заметки|Bölüm|Вопросы к главе)/.test(s.t);
 const keep = s => !!s.img || /^Как говорят/.test(s.t);
 
 ids.forEach((id, ti) => K.themes[id].les.forEach((L, l) => {

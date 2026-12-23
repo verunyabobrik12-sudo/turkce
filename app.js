@@ -2008,8 +2008,8 @@ function vTheme() {
   ${nx ? `<button class="btn go big-go" ${kGo(T.id, nx)}>${nx.join() === '0,0' ? 'Начать' : 'Продолжить'}<small>${T.les[nx[0]].s.length > 1 ? `Занятие ${nx[0] + 1}, ` : ''}${esc(kLow(T.les[nx[0]].s[nx[1]].t))}</small></button>` : `<p class="fb ok">Тема пройдена</p>${kNextTheme()}`}
   ${nx && kJumpIds(T.id).length ? `<button class="btn big-go kjump" data-act="kJump" data-id="${T.id}">Перейти к этой теме<small>Одна проверка по ${kJumpIds(T.id).length === 1 ? 'теме' : 'темам'} ${kNums(kJumpIds(T.id))}: что знаете, закроется</small></button>` : ''}
   ${nx && nx.join() !== kTestAt(T.id).join() ? `<button class="link" ${kGo(T.id, kTestAt(T.id))}>Я это знаю, сразу к проверке</button>` : ''}
-  ${T.les.map((L, l) => { const dn = L.s.filter((_, i) => kDone(T.id, l, i) != null).length, open = nx ? nx[0] === l : l === 0;
-    return `<details class="kles"${open ? ' open' : ''}><summary><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3><span class="sm mut">${dn === L.s.length ? 'готово' : dn ? `готово ${dn} из ${L.s.length}` : L.s.length > 1 ? `${L.s.length} ${pl(L.s.length, 'шаг', 'шага', 'шагов')}` : ''}</span></summary>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b></span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></details>`; }).join('')}
+  ${T.les.map((L, l) => { const dn = L.s.filter((_, i) => kDone(T.id, l, i) != null).length, open = (kOpenL[T.id] || new Set()).has(l) || (nx ? nx[0] === l : l === 0);
+    return `<details class="kles" data-id="${T.id}" data-l="${l}"${open ? ' open' : ''}><summary><h3>${L.s.length > 1 ? `Занятие ${l + 1}. ` : ''}${esc(L.t)}</h3><span class="sm mut">${dn === L.s.length ? 'готово' : dn ? `готово ${dn} из ${L.s.length}` : L.s.length > 1 ? `${L.s.length} ${pl(L.s.length, 'шаг', 'шага', 'шагов')}` : ''}</span></summary>${KURS.lesWords && L.s.length > 1 ? `<button class="link kwset" data-act="kLesW" data-l="${l}">Все слова занятия карточками: ${KURS.lesWords(T.id, l).length}</button>` : ''}<div class="llist">${L.s.map((s, i) => { const v = kDone(T.id, l, i); return `<button class="lrow${v != null ? ' done' : ''}" ${kGo(T.id, [l, i])}><span class="ln">${v != null ? '✓' : i + 1}</span><span class="lt"><b>${esc(s.t)}</b></span><span class="ls">${v != null && !['rule', 'free', 'words'].includes(s.k) ? `<b class="${v >= 80 ? 'ok' : 'mid'}">${v}%</b>` : ''}</span></button>`; }).join('')}</div></details>`; }).join('')}
   <div class="row"><button class="btn" data-act="kWords">Слова темы в карточки</button>${gOn() && T.gram ? `<button class="btn" data-act="lesson" data-id="${T.gram}">Подробная грамматика</button>` : ''}</div></div></section>`;
 }
 const kPrep = q => q.t === 'match' ? { ...q, R: shuffle(q.prs.map((_, i) => i)) } : q.t === 'order' ? { ...q, pool: gTiles(q) } : q.t === 'pick' ? { ...q, opts: q.o.slice() } : q;
@@ -2079,7 +2079,12 @@ function kSeedLa() {
   saveSet({ kseed: [...done, ...add] });
   if (!busyView()) render();
 }
+/* демо: в плане темы открыты занятие со следующим шагом, занятие, из которого вышли, и те, что открыли рукой (до перезагрузки) */
+const kOpenL = {};
+const kOpenSet = (id, l, on) => { const S1 = kOpenL[id] || (kOpenL[id] = new Set()); on ? S1.add(l) : S1.delete(l); };
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.kles[data-id]')) kOpenSet(d.dataset.id, +d.dataset.l, d.open); }, true);
 function kStart(id, l, s) {
+  kOpenSet(id, l, true);
   setKT(id);
   const S0 = KURS.themes[id].les[l].s[s], k = S0.k, T = KURS.themes[id], all = T.words, o = kOpts(); let qs = null;
   // слова, которые курс уже показал: прошлые темы и прошлые шаги этой. Остальные в задания не берём, если их нет среди выученных карточек
