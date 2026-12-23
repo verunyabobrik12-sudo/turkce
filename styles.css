@@ -940,3 +940,6 @@ details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
 .kjump{margin-top:12px}
 /* «Пропустить шаг» под строкой «Шаг N из M» */
 .kskip{display:inline;width:auto;font:inherit;font-weight:700;padding:0;margin:0 0 0 14px;min-height:0;white-space:nowrap;vertical-align:baseline}
+/* глава: отступ от кнопок «Послушать/Стоп»; прозу и ремарки переносить обычно, без выравнивания длины строк (balance обрывал ремарку на середине ширины) */
+.ltext .row+.lread{margin-top:16px}
+.ltext .lread p,.ltext .lread .kst{text-wrap:pretty}
