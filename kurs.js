@@ -342,8 +342,8 @@ const T03 = {
         <h3>Нюансы</h3>
         <ul><li>О людях спрашивают <b lang="tr">kim</b>, о вещах и животных <b lang="tr">ne</b>. По-русски о кошке спросят «кто это?», по-турецки <b lang="tr">Bu ne?</b></li><li>Профессии не меняются по роду: <b lang="tr">öğretmen</b> это и учитель, и учительница.</li></ul>` },
       { k: 'drill', t: 'Тренажёр: это', n: 14, gens: ['bu', 'buW', 'job', 'jobW'] },
-      { k: 'dlg', t: 'Диалог: чьи-то вещи', lines: [
-        ['Ali', 'Bu ne?'], ['', 'Это сумка.', ['Bu çanta', 'Bu bir çanta', 'Çanta']], ['Ali', 'Şu ne?'], ['', 'Это телефон.', ['O telefon', 'Bu telefon', 'Şu telefon', 'Telefon', 'O bir telefon', 'Bu bir telefon']], ['Ali', 'Bu kim?'], ['', 'Это Элиф. Элиф врач.', ['Bu Elif. Elif doktor', 'O Elif. Elif doktor', 'Bu Elif. O doktor', 'Bu Elif. O bir doktor', 'Bu Elif. Elif bir doktor']]] },
+      { k: 'dlg', t: 'Диалог: Али проверяет Мурата', task: 'Вы — Мурат. Али показывает вам вещи в холле и проверяет, выучили ли вы турецкий.', lines: [
+        ['Ali', 'Bu ne?'], ['', 'Это сумка.', ['Bu çanta', 'Bu bir çanta', 'Çanta']], ['Ali', 'Şu ne?'], ['', 'Это телефон.', ['O telefon', 'Bu telefon', 'Şu telefon', 'Telefon', 'O bir telefon', 'Bu bir telefon']], ['Ali', 'Bu kim?'], ['', 'Это Нермин. Нермин учительница.', ['Bu Nermin. Nermin öğretmen', 'O Nermin. Nermin öğretmen', 'Bu Nermin. O öğretmen', 'Bu Nermin. O bir öğretmen', 'Bu Nermin. Nermin bir öğretmen', 'Bu Nermin Hanım. O öğretmen']]] },
     ] },
     { t: 'Это не ключ, а ручка', s: [
       { k: 'warm', t: 'Разминка', n: 8, gens: ['bu', 'buW', 'job'] },
@@ -359,7 +359,7 @@ const T03 = {
         <h3>Нюансы</h3>
         <ul><li>Если есть <b lang="tr">ne</b> или <b lang="tr">kim</b>, частица не нужна: <b lang="tr">Bu ne?</b></li><li>Хотите переспросить, верно ли: <b lang="tr">Doğru mu?</b></li></ul>` },
       { k: 'drill', t: 'Тренажёр: не и вопрос', n: 16, gens: ['buQ', 'buN', 'buB', 'jobQ', 'jobB'] },
-      { k: 'dlg', t: 'Диалог: угадайте, что на фото', lines: [
+      { k: 'dlg', t: 'Диалог: старые фото', task: 'Вы — Мурат. Элиф показывает старые фотографии пансиона и проверяет, угадаете ли вы.', lines: [
         ['Elif', 'Bu fotoğraf. Bu kapı mı?'], ['', 'Нет, это не дверь, а окно.', ['Hayır, bu kapı değil, pencere', 'Hayır, kapı değil, pencere', 'Hayır, o kapı değil, pencere']], ['Elif', 'Bu kim? Garson mu?'], ['', 'Нет, не официант. Он турист.', ['Hayır, garson değil. O turist', 'Hayır, garson değil. Turist', 'Hayır, garson değil. O bir turist', 'Hayır, o garson değil. O turist']], ['Elif', 'Doğru mu?'], ['', 'Да, верно.', ['Evet, doğru']]] },
     ] },
     { t: 'Какой: новый, старый, дорогой', s: [
@@ -376,8 +376,8 @@ const T03 = {
         <ul><li>Перед предметом говорят только <b lang="tr">bu</b>, даже если предметов много: <b lang="tr">bu kitaplar</b>, «эти книги».</li><li><b lang="tr">Eski</b> говорят о вещах. Про возраст человека будет другое слово.</li></ul>` },
       { k: 'drill', t: 'Тренажёр: какой', n: 14, gens: ['adj', 'adjIs', 'adjA', 'adjO'] },
       { k: 'drill', t: 'Всё вместе', n: 12, gens: ['adjQ', 'buP', 'adjA', 'buB', 'adjIs'] },
-      { k: 'text', t: 'Чтение: Элиф и её друг', tx: ['Bu Elif. Elif öğretmen. Bu Ali. Ali öğretmen değil, doktor.', 'Bu büyük bir ev. Ev eski ama çok güzel. Bu araba yeni ve pahalı. Bunlar kitap. Kitaplar eski.', 'Bu küçük kedi çok güzel. Bu köpek değil!'], qs: [
-        ['Elif doktor mu?', ['Hayır, öğretmen', 'Hayır, doktor değil', 'Hayır, doktor değil, öğretmen', 'Hayır, Elif öğretmen', 'Hayır, Elif doktor değil', 'Hayır, Elif doktor değil, öğretmen', 'Hayır, o öğretmen']], ['Kim doktor?', ['Ali', 'Ali doktor']], ['Ev yeni mi?', ['Hayır, eski', 'Hayır, ev eski', 'Hayır, yeni değil', 'Hayır, yeni değil, eski', 'Hayır, ev yeni değil', 'Hayır, ev yeni değil, eski']], ['Araba ucuz mu?', ['Hayır, pahalı', 'Hayır, araba pahalı', 'Hayır, ucuz değil', 'Hayır, ucuz değil, pahalı', 'Hayır, araba ucuz değil', 'Hayır, araba ucuz değil, pahalı']], ['Kedi büyük mü?', ['Hayır, küçük', 'Hayır, kedi küçük', 'Hayır, büyük değil', 'Hayır, büyük değil, küçük', 'Hayır, kedi büyük değil']]] },
+      { k: 'text', t: 'Чтение: альбом Али', tx: ['Bu Nermin. Nermin öğretmen. Bu Hasan. Hasan öğretmen değil, kaptan.', 'Bu büyük bir ev. Ev eski ama çok güzel. Bu araba yeni ve pahalı. Bunlar kitap. Kitaplar eski.', 'Bu küçük kedi çok güzel. Bu köpek değil!'], qs: [
+        ['Nermin doktor mu?', ['Hayır, öğretmen', 'Hayır, doktor değil', 'Hayır, doktor değil, öğretmen', 'Hayır, Nermin öğretmen', 'Hayır, Nermin doktor değil', 'Hayır, Nermin doktor değil, öğretmen', 'Hayır, o öğretmen']], ['Kim kaptan?', ['Hasan', 'Hasan kaptan']], ['Ev yeni mi?', ['Hayır, eski', 'Hayır, ev eski', 'Hayır, yeni değil', 'Hayır, yeni değil, eski', 'Hayır, ev yeni değil', 'Hayır, ev yeni değil, eski']], ['Araba ucuz mu?', ['Hayır, pahalı', 'Hayır, araba pahalı', 'Hayır, ucuz değil', 'Hayır, ucuz değil, pahalı', 'Hayır, araba ucuz değil', 'Hayır, araba ucuz değil, pahalı']], ['Kedi büyük mü?', ['Hayır, küçük', 'Hayır, kedi küçük', 'Hayır, büyük değil', 'Hayır, büyük değil, küçük', 'Hayır, kedi büyük değil']]] },
       { k: 'free', t: 'Свой рассказ', ph: 'Bu…', task: 'Опишите 5–7 вещей вокруг вас: что это, какое оно и чем не является. Потом прочитайте вслух.', sample: 'Bu masa. Masa büyük ve eski. Bu yeni bir bilgisayar. Bilgisayar pahalı. Bunlar kitap. Bu kalem değil, anahtar. Bu çanta küçük ama çok güzel.' },
     ] },
     { t: 'Проверка темы', s: [{ k: 'test', t: 'Проверка темы', n: 20, gens: ['bu', 'buW', 'job', 'jobW', 'buQ', 'jobQ', 'buB', 'jobB', 'buP', 'adj', 'adjIs', 'adjA', 'adjQ'] }] },
