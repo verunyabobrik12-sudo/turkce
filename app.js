@@ -1952,7 +1952,13 @@ const kKey = (id, l, s) => { const x = ((KURS.themes[id] || {}).les || [])[l]; c
 const kDone = (id, l, s) => { const v = kRec(id).st[kKey(id, l, s)]; return v == null ? null : v; };
 const kTestAt = id => { const L = KURS.themes[id].les; return [L.length - 1, L[L.length - 1].s.length - 1]; };
 const kPassed = id => (kDone(id, ...kTestAt(id)) || 0) >= 80;
-function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id]; for (let l = 0; l < T.les.length; l++) for (let s = 0; s < T.les[l].s.length; s++) if (kDone(id, l, s) == null) return [l, s]; return null; }
+/* следующий шаг: первый несделанный после последнего сделанного (сделала шаг 3, пропустив 1–2, — дальше шаг 4, а не шаг 1);
+   после него несделанных нет — первый несделанный с начала темы */
+function kNext(id) { if (kPassed(id)) return null; const T = KURS.themes[id], all = T.les.flatMap((L, l) => L.s.map((_, s) => [l, s]));
+  const last = all.reduce((a, x, i) => kDone(id, x[0], x[1]) != null ? i : a, -1), todo = x => kDone(id, x[0], x[1]) == null;
+  return all.slice(last + 1).find(todo) || all.find(todo) || null; }
+/* «Пропустить шаг»: следующий шаг занятия или первый шаг следующего занятия; пропущенный шаг не отмечается сделанным */
+const kSkipTo = E => { const T = KURS.themes[E.id]; return E.s + 1 < T.les[E.l].s.length ? [E.l, E.s + 1] : E.l + 1 < T.les.length ? [E.l + 1, 0] : null; };
 const kCur = () => Object.keys(KURS.themes).find(id => kNext(id)) || null;
 const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
 const kNum = id => 'Тема ' + (KURS.ROUTE.findIndex(x => x.id === id) + 1);
@@ -2168,7 +2174,7 @@ function kBook(st) {
 function vKex() {
   const E = view, st = E.step; if (!st) { view = { name: 'theme', id: E.id }; return vTheme(); }
   const isQ = E.qs && E.i < E.qs.length, L0 = !E.train && !E.jump && KURS.themes[E.id].les[E.l];
-  const back = E.train ? kPath(['Тренировка']) : E.jump ? kPath([st.t]) : `<div class="kwhere">${kPath([kNum(E.id), `data-act="theme" data-id="${E.id}"`], [L0.s.length > 1 ? 'Занятие ' + (E.l + 1) : 'Проверка'])}${L0.s.length > 1 ? `<p class="sm mut">Шаг ${E.s + 1} из ${L0.s.length}, ${esc(kLow(st.t))}</p>` : ''}</div>`;
+  const back = E.train ? kPath(['Тренировка']) : E.jump ? kPath([st.t]) : `<div class="kwhere">${kPath([kNum(E.id), `data-act="theme" data-id="${E.id}"`], [L0.s.length > 1 ? 'Занятие ' + (E.l + 1) : 'Проверка'])}${L0.s.length > 1 ? `<p class="sm mut">Шаг ${E.s + 1} из ${L0.s.length}, ${esc(kLow(st.t))}${st.k !== 'test' && kSkipTo(E) ? `<button class="link kskip" ${kGo(E.id, kSkipTo(E))}>Пропустить шаг</button>` : ''}</p>` : ''}</div>`;
   const pic = st.img && !(E.qs && E.i >= E.qs.length) ? `<figure class="kimg"><img src="${esc(st.img)}" alt="" data-act="kZoomImg"></figure>` : '';
   const wrap = h => `<section class="band"><div class="study gex">${back}${pic}${h}</div></section>`;
   if (st.k === 'rule') return wrap(`<h2>${esc(st.t)}</h2>${kBook(st)}<div class="row"><button class="btn pri big-go" data-act="kRead">${esc(st.btn || 'Понятно, к упражнениям')}</button></div>`);

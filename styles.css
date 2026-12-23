@@ -938,3 +938,5 @@ details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
 /* подпись под «Продолжить» переносится внутри кнопки; кнопка «Перейти к этой теме» (как в ЛингвоБобрике 23.12) */
 .big-go small{white-space:normal;max-width:100%;text-wrap:balance;text-align:center}
 .kjump{margin-top:12px}
+/* «Пропустить шаг» под строкой «Шаг N из M» */
+.kskip{display:inline;width:auto;font:inherit;font-weight:700;padding:0;margin:0 0 0 14px;min-height:0;white-space:nowrap;vertical-align:baseline}
