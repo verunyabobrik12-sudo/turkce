@@ -943,3 +943,8 @@ details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
 /* глава: отступ от кнопок «Послушать/Стоп»; прозу и ремарки переносить обычно, без выравнивания длины строк (balance обрывал ремарку на середине ширины) */
 .ltext .row+.lread{margin-top:16px}
 .ltext .lread p,.ltext .lread .kst{text-wrap:pretty}
+/* фото внутри заметок: «@ путь | подпись © автор, лицензия» */
+.kphoto{margin:18px 0}
+.kphoto img{max-height:52vh}
+.kphoto figcaption{margin-top:6px;font-size:.92em;color:var(--mut);text-wrap:pretty}
+.kphoto figcaption small{display:block;margin-top:2px;font-size:.8em;opacity:.8}
