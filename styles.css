@@ -949,3 +949,5 @@ details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
 .kphoto img{max-height:52vh}
 .kphoto figcaption{margin-top:6px;font-size:.92em;color:var(--mut);text-wrap:pretty}
 .kphoto figcaption small{display:block;margin-top:2px;font-size:.8em;opacity:.8}
+/* реплика собеседника с кнопкой «Послушать» */
+.kls{display:flex;align-items:center;justify-content:space-between;gap:10px}.kls .spk{width:36px;height:36px}.kls .spk svg{width:18px;height:18px}

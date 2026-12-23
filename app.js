@@ -447,16 +447,40 @@ function laWord(w0) {
 }
 const laSay = t => String(t).normalize('NFC').replace(/[a-zA-ZāēīōūȳĀĒĪŌŪȲ]+/g, w => laWord(w.normalize('NFC').toLowerCase().replace(/[ĀĒĪŌŪȲ]/g, c => c.toLowerCase())));
 let readTok = 0;
+// полный код языка: без голоса iPhone по одному «it» его не находит
+const fullLoc = l => ((HOME_LOC[l] || [l + '-' + l])[0]).replace(/-(\w+)$/, (m, r) => '-' + r.toUpperCase());
+// голоса нужного языка на устройстве нет: говорим, где его скачать, а не молчим. Один раз за запуск
+const VOICE_LANG = { la: 'итальянский', it: 'итальянский', tr: 'турецкий', hi: 'хинди', es: 'испанский', fr: 'французский', de: 'немецкий', en: 'английский', pt: 'португальский', zh: 'китайский' };
+const VOICE_HOW = l => `<p><b>iPhone, iPad:</b> Настройки → Универсальный доступ → Устный контент → Голоса → ${VOICE_LANG[l] ? VOICE_LANG[l][0].toUpperCase() + VOICE_LANG[l].slice(1) : 'нужный язык'}. Скачайте любой голос, кроме шуточных (подойдут Alice, Federica, Luca), и закройте приложение полностью: смахните его вверх в списке открытых.</p>
+  <p><b>Android:</b> Настройки → Специальные возможности → Синтез речи → Google → Установка голосовых данных → ${VOICE_LANG[l] || 'нужный язык'}.</p>
+  <p><b>Windows:</b> Параметры → Время и язык → Речь → Добавить голоса → ${VOICE_LANG[l] || 'нужный язык'}.</p>`;
+let voiceWarned = false;
+function noVoice(lang) {
+  if (voiceWarned) return; voiceWarned = true;
+  const n = VOICE_LANG[lang] || 'нужный';
+  modal(`<h3>Нет ${lang === 'la' ? 'голоса для латыни' : 'голоса'}</h3><p>${lang === 'la' ? 'Латынь читает итальянский голос устройства, а на этом устройстве его нет.' : `На этом устройстве нет голоса «${esc(n)}».`} Голос бесплатный, скачивается один раз и потом работает без интернета.</p>${VOICE_HOW(lang)}<div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="close" autofocus>Понятно</button></div>`);
+}
 function speak(text, lang) {
   if (!text || !window.speechSynthesis) return;
   if (isRu(text) && !CYR_LANGS.includes(lang)) return;   // русский не озвучиваем: учим другой язык
+  const lang0 = lang;
   if (lang === 'la') { text = laSay(text); lang = 'it'; }
   try {
+    const list = lang && lang !== 'xx' ? speechSynthesis.getVoices() : [], v = list.length ? bestVoice(list, lang) : null;
     const u = new SpeechSynthesisUtterance(text);
-    if (lang && lang !== 'xx') { u.lang = lang; const v = bestVoice(speechSynthesis.getVoices(), lang); if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); } }
-    u.rate = setts().rate; speechSynthesis.cancel(); speechSynthesis.speak(u); return u;
+    if (lang && lang !== 'xx') {
+      if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
+      else { u.lang = fullLoc(lang); if (list.length) noVoice(lang0); }   // пустой список: голоса ещё грузятся, предупреждать рано
+    }
+    u.rate = setts().rate;
+    if (speechSynthesis.paused) speechSynthesis.resume();   // после сворачивания iPhone иногда оставляет речь на паузе
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return u;
   } catch (e) {}
 }
+// строка в настройках: каким голосом читается язык приложения
+const voiceLine = l => { if (!canSpeak) return ''; const list = speechSynthesis.getVoices(); if (!list.length) return ''; const v = bestVoice(list, l);
+  return v ? `<p class="sm mut">${l === 'la' ? 'Латынь читает' : 'Читает'} голос ${esc(v.name.replace(/\s*\(.*\)$/, ''))} (${esc(v.lang)}).</p>` : `<p class="sm">${l === 'la' ? 'Для латыни нужен итальянский голос, а на этом устройстве его нет.' : 'Голоса этого языка на устройстве нет.'} <button type="button" class="link sm" data-act="voiceHow" data-l="${l}">Как установить</button></p>`; };
+if (window.speechSynthesis) speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => { if (view && view.name === 'settings' && !$('#modal').innerHTML) render(); });
 const canSpeak = !!window.speechSynthesis;
 // «Не могу слушать»: задания на слух выключаются на 15 минут на этом устройстве (метро, тишина вокруг)
 const EAR_OFF = PRE + 'earOff', EAR_MIN = 15;
@@ -1210,7 +1234,7 @@ function vSettings() {
       <div class="row sp"><span class="sm">Новые слова брать: <b>${s[NF()] && s[NF()].length ? s[NF()].length === 1 && S.deck[s[NF()][0]] ? esc(S.deck[s[NF()][0]].name) : 'из ' + s[NF()].length + ' ' + pl(s[NF()].length, 'колоды', 'колод', 'колод') : 'из всех колод по порядку'}</b></span><button class="btn sm" data-act="newFromPick">Выбрать</button></div>
       <label class="f">Писать ответ перед оценкой<select id="s-type"><option value="p" ${s.type === 'p' ? 'selected' : ''}>Когда вспоминаю слово на изучаемом языке</option><option value="all" ${s.type === 'all' ? 'selected' : ''}>Всегда</option><option value="off" ${s.type === 'off' ? 'selected' : ''}>Нет, отвечаю вслух</option></select></label>
       <label class="chk"><input type="checkbox" id="s-auto" ${s.auto ? 'checked' : ''} ${canSpeak ? '' : 'disabled'}>Произносить слово автоматически</label>
-      <label class="f">Скорость озвучки<select id="s-rate">${[[0.7, 'медленно'], [0.9, 'спокойно'], [1, 'обычно']].map(([v, l]) => `<option value="${v}" ${s.rate == v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+      <label class="f">Скорость озвучки<select id="s-rate">${[[0.7, 'медленно'], [0.9, 'спокойно'], [1, 'обычно']].map(([v, l]) => `<option value="${v}" ${s.rate == v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${OWNL ? voiceLine(OWNL) : ''}</div>
   </div>
   <div style="display:grid;gap:28px">
     <h2 class="sh">Данные</h2><div class="panel" hidden><h3>Перенести из Claude</h3><p class="sm mut">В версии приложения в Claude откройте набор и нажмите «В приложение»: он скопируется. Вставьте его сюда. Подходит и резервная копия из этого приложения.</p>
@@ -1428,7 +1452,7 @@ function demo() {
 const srcFrom = b => { const t = b.dataset.src; return t === 'deck' ? { t, id: b.dataset.id, star: !!b.dataset.star } : t === 'folder' ? { t, f: b.dataset.f } : t === 'loose' ? { t } : t === 'star' ? { t: 'all', star: true } : { t: t || 'all' }; };
 const deckSrc = b => ({ t: 'deck', id: b.dataset.id, star: !!b.dataset.star });
 const A = {
-  home: () => { modal(''); go('home'); }, stats: () => go('stats'), settings: () => { modal(''); go('settings'); },
+  home: () => { modal(''); go('home'); }, voiceHow: b => { voiceWarned = false; noVoice(b.dataset.l); }, stats: () => go('stats'), settings: () => { modal(''); go('settings'); },
   open: b => go('deck', { id: b.dataset.id }),
   newDeck: () => modal(`<h3>Новая колода</h3><label class="f">Название<input type="text" id="nd-name" placeholder="${CASTOR ? 'Unidad 5: viajes' : FIBER ? 'Caput III' : 'Unit 5: Travel'}" autofocus></label><label class="f">Язык слов<select id="nd-lang">${LANGS.map(([c, n]) => `<option value="${c}"${kShow() && c === SP() ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Класс (необязательно)<input type="text" id="nd-folder" list="fl" placeholder="Например, Английский B2"></label><datalist id="fl">${folders().map(f => `<option value="${esc(f)}">`).join('')}</datalist><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Отмена</button><button class="btn pri" data-act="mkDeck">Создать</button></div><div class="preset">${hasTR() ? `<p class="sm mut">Или готовый класс</p><button class="btn" data-act="preset">Турецкий для переговоров: отели, трансфер, цены, договор, переписка (${TR_WORK.reduce((n, x) => n + x[1].length, 0)} фраз)</button>` : ''}</div>`),
   mkDeck: () => { const d = newDeck($('#nd-name').value.trim(), $('#nd-lang').value, $('#nd-folder').value.trim()); modal(''); go('deck', { id: d.id, focus: true }); },
@@ -2190,7 +2214,7 @@ function vKex() {
   if (st.k === 'dlg') {
     let n = -1; const P = E.parts, ok = P && P.filter(p => p.ok).length;
     post = () => { const i = $('.kdi') || (P && $('#gnext')); if (i) i.focus({ preventScroll: true }); };
-    const body = st.lines.map(([who, t, a]) => { if (who) return `<div class="kl"><b>${esc(who)}</b><span lang="${KL()}">${esc(t)}</span></div>`; n++; const p = P && P[n];
+    const body = st.lines.map(([who, t, a]) => { if (who) return `<div class="kl"><b>${esc(who)}</b><span class="kls"><span lang="${KL()}">${esc(t)}</span>${canSpeak ? `<button type="button" class="spk" data-act="kLineSay" data-t="${esc(t)}" aria-label="Послушать реплику">${SPK}</button>` : ''}</span></div>`; n++; const p = P && P[n];
       return `<div class="kl kme"><span class="sm">${esc(t)}</span>${p ? `${p.ok ? `<b lang="${KL()}" class="kok">${esc(p.v)}</b>` : `${p.v ? `<s lang="${KL()}">${esc(p.v)}</s>` : ''}<b lang="${KL()}">${esc(a[0])}</b>${p.note ? `<span class="sm">${esc(p.note)}</span>` : ''}`}` : `<input type="text" class="kdi" lang="${KL()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(t)}">`}</div>`; }).join('');
     return wrap(`<h2>${esc(st.t)}</h2>${st.task ? `<p>${esc(st.task)}</p>` : ''}<p class="sm mut">Ваши реплики справа: напишите их ${KURS.by2}.</p><form id="kdf" class="kdlg">${body}${P ? '' : `${accKeys(KL())}<div class="row"><button class="btn pri">Проверить</button></div>`}</form>${P ? `<div class="fb ${ok === P.length ? 'ok' : 'no'}">Верно ${ok} из ${P.length}</div><div class="row">${canSpeak ? `<button class="btn" data-act="kDlgSay">${SPK} Послушать целиком</button>` : ''}<button class="btn" data-act="kDlgAgain">Ещё раз</button></div>${kNextBtn()}` : ''}`);
   }
@@ -2259,6 +2283,7 @@ Object.assign(A, {
   kNoEar: () => { const E = view, cut = E.qs.map((q, i) => i >= E.i && q.t === 'listen'); E.base -= cut.filter((x, i) => x && i < E.base).length; E.qs = E.qs.filter((_, i) => !cut[i]); E.ans = null; E.said = null; earPause();
     if (E.i >= E.qs.length) kSave(E.cnt ? Math.round(E.ok / E.cnt * 100) : 100); render(); },
   kNoteNoEar: () => { const E = view, was = E.parts0; E.parts0 = was.filter(p => !p.ear); E.bad = {}; earPause(() => { E.parts0 = was; render(); }); render(); },
+  kLineSay: b => speak(b.dataset.t, KL()),
   kDlgSay: () => speak(view.step.lines.map(x => x[0] ? x[1] : x[2][0] + '.').join(' '), KL()),
   kDlgAgain: () => { view.parts = null; render(); },
   kFree: () => { const v = $('#kfree').value.trim(); if (!v) { $('#kfree').focus(); return; } const r = kRec(view.id); put('gram', { ...r, [view.step.fk || 'free']: v }); kSave(100); view.shown = true; render(); },
