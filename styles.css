@@ -915,7 +915,8 @@ body.focus .study:has(.dkb)>.flash{min-height:130px}
 /* демо: свёрнутые занятия в плане темы */
 details.kles>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0}
 details.kles>summary::-webkit-details-marker{display:none}
-details.kles>summary h3{margin:0}
+details.kles>summary h3{margin:0;min-width:0;flex:1}
+details.kles>summary>span{flex-shrink:0;white-space:nowrap}
 details.kles>summary h3::before{content:'▸';display:inline-block;width:1.1em;transition:transform .15s}
 details.kles[open]>summary h3::before{transform:rotate(90deg)}
 details.kles{border-bottom:1px solid var(--line);padding-bottom:10px}
