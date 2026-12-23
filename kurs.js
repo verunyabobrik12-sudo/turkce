@@ -319,10 +319,10 @@ const T02 = {
         <ul><li><b lang="tr">Bir</b> при заказе значит «один»: одна порция, одна чашка.</li><li>Вариант с двумя гласными, a и e, и вариант с четырьмя не смешиваются: у каждого окончания свой тип.</li></ul>` },
       { k: 'drill', t: 'Тренажёр форм', n: 12, gens: ['liPick', 'li'], split: 5 },
       { k: 'drill', t: 'Заказы и вопросы', n: 12, gens: ['liN', 'liO', 'liQ'] },
-      { k: 'dlg', t: 'Диалог: в кафе', lines: [
-        ['Garson', 'Hoş geldiniz! Buyurun.'], ['', 'Здравствуйте. Кофе, пожалуйста.', ['Merhaba. Bir kahve lütfen', 'Merhaba. Kahve lütfen', 'İyi günler. Bir kahve lütfen', 'İyi günler. Kahve lütfen', 'Hoş bulduk. Bir kahve lütfen']],
-        ['Garson', 'Sütlü mü?'], ['', 'Да, с молоком.', ['Evet, sütlü', 'Evet, sütlü lütfen']], ['Garson', 'Şekerli mi?'], ['', 'Нет, спасибо.', ['Hayır, teşekkürler', 'Hayır, teşekkür ederim', 'Hayır, sağ olun', 'Hayır, sağ ol']],
-        ['Garson', 'Buyurun, sütlü kahve. Afiyet olsun!'], ['', 'Спасибо!', ['Teşekkürler', 'Teşekkür ederim', 'Sağ olun', 'Sağ ol', 'Çok teşekkürler']]] },
+      { k: 'dlg', t: 'Диалог: кофе для Мурата', task: 'Вы — Мурат. На следующее утро вы хотите кофе, а не чай. Хасан-бей вздыхает, но наливает.', lines: [
+        ['Hasan', 'Günaydın, Murat Bey! Buyurun, kahvaltı. Çay?'], ['', 'Доброе утро. Нет, кофе, пожалуйста.', ['Günaydın. Hayır, bir kahve lütfen', 'Günaydın. Hayır, kahve lütfen', 'Günaydın, Hasan Bey. Hayır, bir kahve lütfen', 'Hayır, bir kahve lütfen', 'Hayır, kahve lütfen']],
+        ['Hasan', 'Kahve mi? Sütlü mü?'], ['', 'Да, с молоком.', ['Evet, sütlü', 'Evet, sütlü lütfen']], ['Hasan', 'Şekerli mi?'], ['', 'Нет, спасибо.', ['Hayır, teşekkürler', 'Hayır, teşekkür ederim', 'Hayır, sağ olun', 'Hayır, sağ ol']],
+        ['Hasan', 'Buyurun, sütlü kahve. Afiyet olsun!'], ['', 'Спасибо!', ['Teşekkürler', 'Teşekkür ederim', 'Sağ olun', 'Sağ ol', 'Çok teşekkürler']]] },
     ] },
     { t: 'Проверка темы', s: [{ k: 'test', t: 'Проверка темы', n: 20, gens: ['snd', 'earW', 'pl', 'li', 'liN', 'liO', 'liQ'] }] },
   ],
